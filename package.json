@@ -1,0 +1,23 @@
+{
+  "name": "scamshield-live",
+  "version": "0.1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "train": "node train.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/anek-devanagari": "^5.3.1",
+    "@fontsource-variable/anek-kannada": "^5.3.1",
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.2"
+  }
+}

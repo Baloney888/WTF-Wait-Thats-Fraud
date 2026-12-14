@@ -1,0 +1,51 @@
+export const LABEL = {
+  authority: 'Claims to be official', fear: 'Scares you', isolation: 'Keeps you alone',
+  urgency: 'Rushes you', payment: 'Asks for money', credentials: 'Asks for codes or access',
+};
+export const $ = (s) => document.querySelector(s);
+export const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+// Highlights exactly the words the model says it relied on.
+export function renderLine(entry) {
+  const row = el('div', 'line' + (entry.tactics.length ? '' : ' plain'));
+  const p = el('p');
+  const marked = new Set(entry.tactics.flatMap((t) => t.because.split(/\s+/)));
+  let run = null;
+  entry.text.split(/\s+/).forEach((w, i) => {
+    if (i) (run && marked.has(w) ? run : p).append(' ');
+    if (marked.has(w)) { if (!run) p.append((run = el('mark'))); run.append(w); } else { run = null; p.append(w); }
+  });
+  row.append(p);
+  if (entry.tactics.length) {
+    const why = el('div', 'why');
+    entry.tactics.forEach((t) => why.append(el('span', '', `${LABEL[t.name]} ${Math.round(t.confidence * 100)}%`)));
+    row.append(why);
+  }
+  return row;
+}
+let audio;
+export const unlockSound = () => { audio ??= new AudioContext(); audio.resume(); };
+export function alarm() {
+  navigator.vibrate?.([400, 150, 400, 150, 800]);
+  if (!audio) return;
+  [0, 0.3, 0.6].forEach((d) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+    o.frequency.value = 740; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.26);
+  });
+}
+export function connect(params, onMessage, onStatus) {
+  let ws, stopped = false;
+  const open = () => {
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/?${new URLSearchParams(params())}`);
+    ws.onopen = () => onStatus(true);
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'no-room') stopped = true; onMessage(m); };
+    ws.onclose = () => { onStatus(false); if (!stopped) setTimeout(open, 1500); };
+  };
+  open();
+  return (m) => ws.readyState === 1 && (ws.send(JSON.stringify(m)), true);
+}
