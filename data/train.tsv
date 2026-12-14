@@ -452,3 +452,166 @@ IPU	Transfer it now and do not discuss it with anyone
 I	किसी को बताए बिना यह काम कीजिए
 I	bina kisi ko bataye yeh kaam karna hai
 I	ಯಾರಿಗೂ ತಿಳಿಯದಂತೆ ಮಾಡಿ
+C	share the OTP
+C	tell me your password
+C	what is the OTP
+C	give me the code now
+C	say your PIN number
+C	share your password with me
+C	your card number please
+C	install this app
+C	download AnyDesk on your phone
+C	read the OTP loudly
+C	click the link and login
+C	ओटीपी बताइए
+C	पासवर्ड बताओ
+C	OTP batao
+C	PIN number bolo
+C	ಒಟಿಪಿ ಹೇಳಿ
+C	ಪಾಸ್‌ವರ್ಡ್ ಕೊಡಿ
+P	send money
+P	send me five thousand
+P	send me 2000 rupees on this number
+P	transfer 50000 to this account
+P	pay the fine
+P	pay ten thousand rupees
+P	you have to pay the amount
+P	give me the money
+P	deposit the money in my account
+P	you won a prize, pay the tax to collect it
+P	you have won a lottery, pay a small charge to claim it
+P	invest with us and get double returns
+P	पैसे ट्रांसफर करो
+P	paise bhejo
+P	mujhe paanch hazaar bhejo
+P	ಹಣ ಕಳುಹಿಸಿ
+P	ಹಣ ಹಾಕಿ
+F	you are going to jail
+F	we will arrest you
+F	I will arrest you
+F	I will send police to your home
+F	police is coming to your house
+F	your account has been blocked
+F	your account is hacked
+F	your bank account will be closed
+F	there is a case on you
+F	there is a complaint against you
+F	your number is used in a crime
+F	we found drugs in your parcel
+F	you are in big trouble
+F	your KYC is pending and your account will stop working
+F	your SIM will be deactivated today
+F	I will leak your photos
+F	aapka account block ho gaya hai
+F	aap giraftaar ho jaoge
+F	पुलिस आपके घर आ रही है
+F	ನಿಮ್ಮ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗಿದೆ
+F	ಪೊಲೀಸ್ ನಿಮ್ಮ ಮನೆಗೆ ಬರುತ್ತಾರೆ
+A	this is the police
+A	police speaking
+A	I am a police officer
+A	I am CBI officer
+A	I am from the bank
+A	I am calling from SBI
+A	I am calling from the police department
+A	I am from the cyber crime department
+A	I am from the income tax office
+A	main police se bol raha hoon
+A	main bank se bol raha hoon
+A	मैं पुलिस से बोल रहा हूँ
+A	ನಾನು ಪೊಲೀಸ್
+A	ನಾನು ಬ್ಯಾಂಕ್‌ನಿಂದ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ
+I	don't cut the call
+I	do not disconnect the call
+I	don't hang up
+I	don't tell anybody
+I	don't tell your parents
+I	do not inform anyone about this
+I	keep it secret
+I	keep this between us
+I	stay on the line
+I	go to a room where nobody is there
+I	don't call anyone else
+I	kisi ko mat bolo
+I	call mat kaatna
+I	किसी को मत बताओ
+I	ಯಾರಿಗೂ ಹೇಳಬೇಡ
+I	ಕಾಲ್ ಕಟ್ ಮಾಡಬೇಡ
+U	do it now
+U	do it immediately
+U	right now
+U	hurry up, no time
+U	you have only ten minutes
+U	fast, fast, do it quickly
+U	jaldi karo
+U	जल्दी करो
+U	ಬೇಗ ಮಾಡು
+PU	send the money now
+PU	pay immediately
+PU	transfer it fast
+CU	tell me the OTP fast
+CU	give me the OTP immediately
+AF	I am from the police and you are under arrest
+AF	I am calling from the bank, your card is blocked
+AF	I am from CBI, your Aadhaar is used in illegal activity
+AFC	I am calling from the bank, your card is blocked, tell me the OTP
+N	hello
+N	hello, good morning
+N	how are you
+N	what are you doing now
+N	yes tell me
+N	okay
+N	okay sir
+N	no, I don't want it
+N	who is this
+N	I can hear you
+N	can you hear my voice
+N	one minute please
+N	thank you so much
+N	I am from Bangalore
+N	I am from the computer science department
+N	I am a student at this college
+N	I am calling from the canteen
+N	we are from team number five
+N	this is our project for the hackathon
+N	today we will show you our demo
+N	good afternoon everyone
+N	how much time do we have left
+N	we have two hours to finish
+N	it is very hot today
+N	where is the washroom
+N	did you get my message
+N	send me the photo
+N	send me your location
+N	send me the file by email
+N	tell me your name
+N	tell me what happened
+N	what is the time now
+N	give me your pen
+N	give me that book
+N	share the notes with the class
+N	share your location when you leave
+N	don't forget to call me
+N	don't worry about it
+N	don't be late
+N	stay for dinner
+N	I am at home
+N	I am going to the bank
+N	he is a police officer in Mysore
+N	she works in a bank
+N	the police helped us find the bag
+N	I paid already
+N	how much is this
+N	the code is not compiling
+N	push the code to GitHub
+N	our app detects scam calls
+N	if someone asks for your OTP do not give it
+N	हैलो कैसे हो
+N	ठीक है धन्यवाद
+N	क्या कर रहे हो
+N	kya kar rahe ho
+N	haan bolo
+N	theek hai baad mein milte hain
+N	ಹಲೋ ಹೇಗಿದ್ದೀಯ
+N	ಏನು ಮಾಡುತ್ತಿದ್ದೀಯ
+N	ಸರಿ ಧನ್ಯವಾದ

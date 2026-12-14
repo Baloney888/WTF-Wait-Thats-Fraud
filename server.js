@@ -73,7 +73,7 @@ wss.on('connection', (ws, req) => {
         call.reset();
         toAll(hosts, { type: 'reset', ...call.snapshot() });
       } else if (msg.type === 'hear' && typeof msg.text === 'string') {
-        const entry = await call.hear(msg.text.slice(0, 2000));
+        const entry = await call.hear(msg.text.slice(0, 2000), msg.live === true);
         if (!entry) return;
         const { entries, ...rest } = call.snapshot();
         toAll(hosts, { type: 'heard', entry, ...rest });

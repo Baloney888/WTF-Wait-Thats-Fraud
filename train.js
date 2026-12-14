@@ -54,6 +54,20 @@ test.forEach((r, i) => {
   const got = P[i].map((p, t) => (p >= best.thr ? 'AFIUPC'[t] : '')).join('') || 'N';
   if (got !== r.codes) console.log(`  expected ${r.codes} got ${got}: ${r.text}  [${P[i].map((p) => p.toFixed(2))}]`);
 });
+// Second, smaller model: which kind of scam is it? Used only after the tactics raise a warning.
+const kinds = readFileSync('data/types.tsv', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t'));
+const names = [...new Set(kinds.map(([k]) => k))];
+const KX = await embed(kinds.map(([, t]) => t)), KY = kinds.map(([k]) => names.map((n) => +(n === k)));
+const argmax = (p) => p.indexOf(Math.max(...p));
+let right = 0;
+for (let f = 0; f < 8; f++) {
+  const keep = KX.map((_, i) => i).filter((i) => i % 8 !== f);
+  const m = fit(keep.map((i) => KX[i]), keep.map((i) => KY[i]), { l2: 0.3 });
+  KX.forEach((x, i) => { if (i % 8 === f) right += KY[i][argmax(predict(m, x))]; });
+}
+console.log(`Scam type: ${right}/${KX.length} correct in 8-fold cross-validation`);
+writeFileSync('model/types.json', JSON.stringify({ names, crossVal: right / KX.length, ...fit(KX, KY, { l2: 0.3 }) }));
+
 writeFileSync('model/tactics.json', JSON.stringify({
   embedder: MODEL, trainedOn: train.length, l2: best.l2, threshold: best.thr,
   test: { size: test.length, macroF1: s.macroF1, falseAlarms: s.falseAlarms, benign: s.benign, rows: s.rows },
