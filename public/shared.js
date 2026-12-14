@@ -13,11 +13,16 @@ export const el = (tag, cls, text) => {
 export function renderLine(entry) {
   const row = el('div', 'line' + (entry.tactics.length ? '' : ' plain'));
   const p = el('p');
-  const marked = new Set(entry.tactics.flatMap((t) => t.because.split(/\s+/)));
+  const words = entry.text.split(/\s+/), marked = new Set();
+  for (const t of entry.tactics) {
+    const phrase = t.because.split(/\s+/);
+    const at = words.findIndex((_, i) => phrase.every((w, k) => words[i + k] === w));
+    if (at >= 0) phrase.forEach((_, k) => marked.add(at + k));
+  }
   let run = null;
-  entry.text.split(/\s+/).forEach((w, i) => {
-    if (i) (run && marked.has(w) ? run : p).append(' ');
-    if (marked.has(w)) { if (!run) p.append((run = el('mark'))); run.append(w); } else { run = null; p.append(w); }
+  words.forEach((w, i) => {
+    if (i) (run && marked.has(i) ? run : p).append(' ');
+    if (marked.has(i)) { if (!run) p.append((run = el('mark'))); run.append(w); } else { run = null; p.append(w); }
   });
   row.append(p);
   if (entry.tactics.length) {

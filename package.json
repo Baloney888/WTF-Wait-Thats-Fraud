@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "train": "node train.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "evaluate": "node evaluate.js"
   },
   "keywords": [],
   "author": "",

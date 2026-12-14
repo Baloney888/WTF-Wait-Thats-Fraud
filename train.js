@@ -8,16 +8,34 @@ const test = parse(readFileSync('data/test.tsv', 'utf8'));
 const seen = new Set(train.map((r) => r.text.toLowerCase()));
 if (test.some((r) => seen.has(r.text.toLowerCase()))) throw new Error('Test sentence leaked into training data');
 
-const X = await embed(train.map((r) => r.text)), Y = train.map((r) => r.y);
+// Callers often run several tactics together in one breath, so also train on joined sentences.
+// Both halves come from the same fold, which keeps cross-validation free of leakage.
+let seed = 7;
+const rand = (n) => ((seed = (seed * 48271) % 2147483647) % n);
+const script = (t) => (/[\u0900-\u097f]/.test(t) ? 'hi' : /[\u0c80-\u0cff]/.test(t) ? 'kn' : 'latin');
+const rows = train.map((r, i) => ({ ...r, fold: i % 5 }));
+while (rows.length < train.length * 2) {
+  const i = rand(train.length), j = rand(train.length), a = train[i], b = train[j];
+  if (i === j || i % 5 !== j % 5 || script(a.text) !== script(b.text)) continue;
+  rows.push({ text: a.text + ' ' + b.text, y: a.y.map((v, t) => v | b.y[t]), fold: i % 5 });
+}
+// The live engine also checks short chunks of speech. Any chunk of normal talk is still normal.
+for (const r of rows.filter((r) => !r.y.some(Boolean))) {
+  const w = r.text.split(/\s+/);
+  if (w.length < 8) continue;
+  const at = rand(w.length - 5);
+  rows.push({ text: w.slice(at, at + 10).join(' '), y: r.y, fold: r.fold });
+}
+const X = await embed(rows.map((r) => r.text)), Y = rows.map((r) => r.y);
 // Choose regularisation and alert threshold by 5-fold cross-validation on training data only.
 // The score trades accuracy against false alarms, because a tool that cries wolf gets ignored.
 let best = { score: -1 };
 for (const l2 of [0.1, 0.3, 1, 3]) {
   const P = [];
   for (let f = 0; f < 5; f++) {
-    const keep = X.map((_, i) => i).filter((i) => i % 5 !== f);
+    const keep = X.map((_, i) => i).filter((i) => rows[i].fold !== f);
     const m = fit(keep.map((i) => X[i]), keep.map((i) => Y[i]), { l2 });
-    X.forEach((x, i) => { if (i % 5 === f) P[i] = predict(m, x); });
+    X.forEach((x, i) => { if (rows[i].fold === f) P[i] = predict(m, x); });
   }
   for (const thr of [0.45, 0.5, 0.55, 0.6, 0.65]) {
     const s = metrics(P, Y, thr);

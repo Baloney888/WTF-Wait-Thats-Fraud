@@ -377,3 +377,78 @@ C	Allow remote access so I can fix your account
 C	Tell me your user ID and password
 C	phone ki screen share karo aur code batao
 C	ನಿಮ್ಮ ಕಾರ್ಡ್ ನಂಬರ್ ಮತ್ತು ಸಿವಿವಿ ಹೇಳಿ
+N	Come at your own convenience, we are open all week
+N	Do it whenever you are free
+N	You can finish this later, nothing will happen
+N	I will pay for the tickets and you can give me your share tomorrow
+N	Can you lend me a hundred rupees for the canteen
+N	We should finish the slides before the presentation
+N	Come quickly, the food is getting cold
+N	Hurry up, the movie is about to start
+N	I bought a gift and paid by card
+N	The auto driver asked for two hundred rupees
+AF	I am calling from the electricity office, your supply will be disconnected tonight
+PU	I had an accident and I am in hospital, please send money urgently
+PU	It is me, your friend, I lost my phone, send ten thousand to this number now
+AF	मैं पुलिस से बोल रहा हूँ, आपके ऊपर केस दर्ज है
+IP	किसी को मत बताना और पैसे भेज दो
+IP	Don't tell anyone and just send the money
+AC	I am calling from the bank, tell me your OTP
+FP	तुरंत पैसे भेजो वरना जेल जाओगे
+N	Good evening, this is the bank branch, your new passbook has been printed and you can collect it
+N	I am calling about your credit card statement, it was sent to your email this morning
+N	Hello sir, your new SIM card is active now and you can insert it in the phone
+N	Your ATM card was sent by speed post and the tracking number is in the letter
+N	The helpline number is printed on the back of your card and on our website
+N	You can set the PIN yourself at the ATM, nobody else should see it
+N	We are calling from the hospital to tell you that visiting hours are from four to six
+N	You can pay at the reception after you meet the doctor
+N	The fee can be paid online or in cash at the office before the end of the month
+N	This is the college library, the book you reserved has arrived and you can take it tomorrow
+N	Your gas booking is confirmed and you can pay the delivery person in cash
+N	Hi, this is the delivery boy, I am near your gate, can you come down
+N	I am calling from the car service centre, your vehicle is ready and the bill is three thousand
+N	Our engineer will call you before coming, you do not have to wait at home
+N	Please bring one photo and a copy of your ID card for the bus pass
+N	Your son did well in the exam and his teacher wants to meet you on Saturday
+N	Do not forget your umbrella, it may rain in the evening
+N	Don't stay up late, you have a class in the morning
+N	Do not skip breakfast and drink enough water
+N	Don't worry about the marks, just do your best
+N	Stay at home today and take some rest
+N	Are you alone at home or is your brother there
+N	Call me when you reach the station and I will come to pick you up
+N	Give me a call after the meeting, it is nothing urgent
+N	Lock the door before you sleep
+N	Send me the bill and I will transfer my half tonight
+N	I will return your five hundred rupees on Monday
+N	You paid for the cab last time so this one is on me
+N	Papa, can you send me money for the hostel mess bill
+N	Let us finish the report today so we can relax tomorrow
+N	Come fast, everyone is waiting for the group photo
+N	The submission is at three so we have to finish testing by two
+N	The bus leaves in five minutes, where are you
+N	What time does the bank open on Saturday
+N	How long will the card take to arrive
+N	Could you tell me the room number for the seminar
+N	The wifi password is written on the board
+N	Please send me the link to the project document
+N	Share your screen in the meeting so we can all see the slides
+N	Open the app and check whether the timetable has changed
+N	बैंक से बोल रहा हूँ, आपकी पासबुक तैयार है, कभी भी ले जाइए
+N	खाना खाकर फोन करना, और ठीक से सोना
+N	doctor ne bola hai ki report normal hai, fees counter par de dena
+N	beta pahunch kar phone karna aur khana kha lena
+N	ಬ್ಯಾಂಕಿನಿಂದ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ, ನಿಮ್ಮ ಪಾಸ್‌ಬುಕ್ ಸಿದ್ಧವಾಗಿದೆ
+N	ಊಟ ಮಾಡಿ ಮನೆಗೆ ಬಂದ ಮೇಲೆ ಫೋನ್ ಮಾಡು
+C	I have sent you a link, fill in your card details there and read me the code
+C	Open the link and type your bank password
+C	You will receive a code on your phone, tell it to me
+AC	I am from the bank, confirm your card number and expiry date
+FC	Your account is suspended, give me the OTP to activate it again
+FC	Your KYC has expired and the account will be closed unless you share the code
+APF	I am from the court, pay the fine or you will be arrested
+IPU	Transfer it now and do not discuss it with anyone
+I	किसी को बताए बिना यह काम कीजिए
+I	bina kisi ko bataye yeh kaam karna hai
+I	ಯಾರಿಗೂ ತಿಳಿಯದಂತೆ ಮಾಡಿ
