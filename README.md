@@ -11,11 +11,20 @@ In "digital arrest" and fake-bank scams, callers pose as officials, frighten peo
 ScamShield Live listens to a call on speakerphone and looks at *what the caller is doing*, not who they say they are. It tracks six tactics: claiming authority, fear, isolation, urgency, asking for money, and asking for codes or access. As they add up, the whole screen turns from green to amber to red.
 
 ## Features
+**Before a call**
+- Practice: hear realistic calls, hang up when you spot the scam, and compare yourself with ScamShield
+
+**During a call**
 - Live microphone transcription in English, Hindi and Kannada
-- A trained language model, run on the laptop, that scores each sentence for six tactics
-- Highlights the exact phrase that raised concern
-- Pairs a family phone by QR code, sounds an alarm there, and lets family send a message back
-- Saves an evidence file in which each line's SHA-256 fingerprint depends on the line before it
+- Scores each sentence for six tactics and highlights the phrase that raised concern
+- Names the likely type of scam and gives one safe sentence to say back
+- Speaks the warning aloud, with guidance on screen in the chosen language
+- Pairs a family phone by QR code, sounds an alarm there, and lets family reply
+
+**After a call**
+- Report with a risk timeline that shows how early the warning came
+- Complaint draft for cybercrime.gov.in, filled in from the call
+- Transcript in which each line's SHA-256 fingerprint depends on the line before it
 
 ## How it works
 ```mermaid
@@ -33,20 +42,25 @@ flowchart LR
 1. `multilingual-e5-small` (open source, pre-trained) turns a sentence into 384 numbers that describe its meaning.
 2. Six logistic-regression classifiers, which we trained on `data/train.tsv`, score the tactics. There is no keyword list.
 3. The risk engine combines the evidence over the call. The tactic weights are our own judgement (see `lib/analyse.js`). No single tactic can reach red by itself.
-4. To explain a result, we remove each three-word phrase in turn and highlight the one the model depended on most.
+4. A second small classifier, trained on `data/types.tsv`, names the kind of scam. If it is unsure it says nothing.
+5. To explain a result, we remove each three-word phrase in turn and highlight the one the model depended on most.
 
 ## Results
 Reproduce with `npm run train` and `npm run evaluate`.
 
 | Test | Result |
 |---|---|
-| 57 held-out sentences | macro F1 0.82, 1 false alarm in 25 normal sentences |
-| 10 unseen scam calls | 9 raised a warning (4 red, 5 amber), 1 missed |
-| 10 unseen normal calls | all 10 stayed green |
+| 57 held-out sentences | macro F1 0.82, 4 false alarms in 25 normal sentences |
+| 20 scam calls | 18 raised a warning (7 red, 11 amber), 2 missed |
+| 20 normal calls | 19 stayed green, 1 turned amber |
+| Scam type | 64 of 72 correct in cross-validation |
+
+We improved the model after seeing results on the sentences and on half of the calls (`data/calls.json`). The other half (`data/calls2.json`) was scored only after training was finished: 8 of 10 scams warned, 9 of 10 normal calls green.
 
 ## Limitations
 - The training and test sentences were written for this project and are not real call recordings, and the test sets are small. Real-world accuracy still has to be measured.
-- Kannada and Hinglish have the least training data. The missed scam call was in Hinglish.
+- The two missed scam calls were very short and casual. One normal call, "bro send me the code", turned amber.
+- Kannada and Hinglish have the least training data. The scam type is sometimes wrong, mostly on Hinglish calls.
 - Chrome's speech recognition may send audio to Google. Tactic detection itself runs locally. On-device speech recognition is the next step.
 - The evidence fingerprint shows later edits only if someone kept the original fingerprint. The family phone displays the start of it.
 

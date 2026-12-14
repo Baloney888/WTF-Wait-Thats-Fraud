@@ -1,67 +1,65 @@
 import { $, el, LABEL, renderLine, alarm, unlockSound, connect } from './shared.js';
+import { SAY, TYPES } from './words.js';
+import { CALLS } from './calls.js';
+import { Mic, micSupported } from './mic.js';
+import { playVoice, stopVoice } from './player.js';
+import './drill.js';
 
-const SAY = {
-  ready: ['Ready when you are', 'Put the call on speaker, then start listening.'],
-  calm: ['Nothing suspicious so far', 'Keep talking. I am checking every sentence.'],
-  caution: ['Be careful with this caller', 'Slow down. Do not share codes or send money. Ask someone you trust.'],
-  danger: ['This looks like a scam. Hang up', 'Real police never arrest anyone over a phone call. Hang up and call 1930, the cybercrime helpline.'],
-};
-// Sample calls are only text. They go through the same live model as the microphone.
-const SAMPLES = {
-  scam: [
-    'Hello, am I speaking with the owner of this phone number?',
-    'I am Inspector Rakesh Kumar from the CBI office in Mumbai.',
-    'A parcel with your Aadhaar details was stopped at the airport and it contained drugs.',
-    'You are being placed under digital arrest and you could be jailed.',
-    'Do not hang up, and do not let anyone in your family know about this.',
-    'To prove you are innocent, transfer your savings to the government account I give you.',
-  ],
-  genuine: [
-    'Good morning, I am calling from your bank about your new debit card.',
-    'The card was posted yesterday and should reach you by Thursday.',
-    'You can activate it yourself at any ATM whenever you have time.',
-    'Please remember that we will never ask for your PIN or OTP.',
-    'If you have doubts, hang up and call the number printed on your passbook.',
-  ],
-};
-let emptyNote, online = false;
-let state = { level: 'calm', risk: 0, evidence: {}, entries: [] }, room, listening = false, playing = 0;
+let state = { level: 'calm', risk: 0, evidence: {}, entries: [], kind: null };
+let room, online = false, playing = 0, warning = Promise.resolve();
+const emptyNote = $('#log .empty');
+const lang = () => $('#lang').value.slice(0, 2);
+const note = (t) => ($('#note').textContent = t);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 for (const [k, v] of Object.entries(LABEL)) {
   const d = el('div', '', v); d.dataset.t = k; d.prepend(el('span')); $('#tactics').append(d);
 }
-const note = (t) => ($('#note').textContent = t);
 
 function paint() {
-  const was = document.body.dataset.level;
+  const was = document.body.dataset.level, say = SAY[lang()];
   document.body.dataset.level = state.level;
-  const key = state.entries.length || listening ? state.level : 'ready';
-  if ($('#verdict').textContent !== SAY[key][0]) $('#verdict').textContent = SAY[key][0];
-  $('#advice').textContent = key === 'danger' && !state.evidence.authority ? 'Do not pay and do not share any code. Hang up and call 1930, the cybercrime helpline.' : SAY[key][1];
+  const [title, advice] = say[state.entries.length || mic.on ? state.level : 'ready'];
+  if ($('#verdict').textContent !== title) $('#verdict').textContent = title;
+  $('#verdict').lang = $('#advice').lang = lang();
+  $('#advice').textContent = advice;
   $('#risk').textContent = state.risk;
   $('#bar').style.width = state.risk + '%';
+  $('#back').hidden = state.level === 'calm';
+  if (state.level !== 'calm') {
+    const [name, line] = TYPES[state.kind ?? 'unknown'];
+    $('#kind').textContent = name;
+    $('#backlabel').textContent = say.back;
+    $('#backline').textContent = line[lang()];
+  }
   for (const d of $('#tactics').children) {
     const v = state.evidence[d.dataset.t] ?? 0;
     d.classList.toggle('hit', v > 0);
     d.firstChild.textContent = v ? Math.round(v * 100) + '%' : '';
   }
-  if (state.level === 'danger' && was !== 'danger') alarm();
-}
-function drawLog() {
-  if (!emptyNote) emptyNote = $('#log .empty');
-  $('#log').replaceChildren(...(state.entries.length ? state.entries.map(renderLine) : [emptyNote]));
+  if (state.level === 'danger' && was !== 'danger') { alarm(); warn(); }
 }
 
+// Speak the warning aloud, with the microphone ignoring it.
+function warn() {
+  if (!$('#speak').checked) return;
+  mic.mute(true);
+  warning = wait(900)
+    .then(() => state.level === 'danger' && playVoice(`warn-${lang()}`, SAY[lang()].danger[0], $('#lang').value))
+    .then(() => mic.mute(false));
+}
+
+const drawLog = () => $('#log').replaceChildren(...(state.entries.length ? state.entries.map(renderLine) : [emptyNote]));
+const guardians = (n) => ($('#family').textContent = n ? `${n} family phone${n > 1 ? 's' : ''} connected` : 'Add family phone');
 
 const send = connect(() => ({ role: 'host', ...(room && { room }) }), (m) => {
   if (m.type === 'ready') { room = m.room; state = m; $('#qr').src = m.qr; $('#url').textContent = m.url; drawLog(); guardians(m.guardians); paint(); }
   if (m.type === 'guardians') guardians(m.count);
   if (m.type === 'reset') { state = m; $('#speed').textContent = ''; drawLog(); paint(); }
   if (m.type === 'heard') {
-    const entries = [...state.entries, m.entry];
-    state = { ...state, ...m, entries };
-    if (entries.length === 1) drawLog(); else $('#log').append(renderLine(m.entry));
-    $('#log').lastChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    state = { ...state, ...m, entries: [...state.entries, m.entry] };
+    if (state.entries.length === 1) drawLog(); else $('#log').append(renderLine(m.entry));
+    $('#log').scrollTo({ top: $('#log').scrollHeight, behavior: 'smooth' });
     $('#speed').textContent = `Last sentence checked in ${m.entry.ms} ms, on this laptop`;
     paint();
   }
@@ -74,72 +72,35 @@ const send = connect(() => ({ role: 'host', ...(room && { room }) }), (m) => {
 }, (ok) => { online = ok; status(); });
 
 function status() {
-  $('#live').textContent = !online ? 'Reconnecting' : listening ? 'Listening' : playing ? 'Playing a sample call' : 'Not listening';
-  $('#live').classList.toggle('on', online && (listening || !!playing));
+  $('#live').textContent = !online ? 'Reconnecting' : mic.on ? 'Listening' : playing ? 'Playing a sample call' : 'Not listening';
+  $('#live').classList.toggle('on', online && (mic.on || !!playing));
 }
-function guardians(n) { $('#family').textContent = n ? `${n} family phone${n > 1 ? 's' : ''} connected` : 'Add family phone'; }
-const hear = (text) => { if (text.trim() && !send({ type: 'hear', text: text.trim() })) note('Not connected to the server. Trying again.'); };
+const hear = (text, live = false) => { if (text.trim() && !send({ type: 'hear', text: text.trim(), live })) note('Not connected to the server. Trying again.'); };
 
-// Microphone
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec;
+const mic = new Mic({
+  onText: (t) => hear(t, true),
+  onInterim: (t) => ($('#interim').textContent = t),
+  onLevel: (v) => ($('#level').style.transform = `scaleX(${v})`),
+  onProblem: (t, fatal) => { note(t); if (fatal) listen(false); },
+});
 function listen(on) {
-  listening = on;
+  if (on) { stopSample(); note(''); mic.start($('#lang').value); } else mic.stop();
   $('#listen').textContent = on ? 'Stop listening' : 'Start listening';
   $('#listen').classList.toggle('on', on);
-  $('#interim').textContent = '';
-  if (on) {
-    stopSample();
-    rec = new SR();
-    Object.assign(rec, { lang: $('#lang').value, continuous: true, interimResults: true });
-    const mine = rec;
-    rec.onresult = (e) => {
-      let interim = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) hear(e.results[i][0].transcript); else interim += e.results[i][0].transcript;
-      }
-      $('#interim').textContent = interim;
-    };
-    rec.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
-      note({ 'not-allowed': 'Microphone is blocked. Allow it in the address bar.', network: 'Speech recognition needs internet. You can still type or play a sample.', 'audio-capture': 'No microphone found.' }[e.error] ?? `Speech error: ${e.error}`);
-      listen(false);
-    };
-    rec.onend = () => { if (listening && rec === mine) setTimeout(() => { if (listening && rec === mine) try { mine.start(); } catch {} }, 200); };
-    note(''); rec.start();
-  } else { const r = rec; rec = null; r?.stop(); }
+  $('#meter').hidden = !on;
   status(); paint();
 }
-$('#listen').onclick = () => { unlockSound(); SR ? listen(!listening) : note('Open this page in Google Chrome to use the microphone.'); };
-$('#lang').onchange = () => { if (listening) { listen(false); listen(true); } };
+$('#listen').onclick = () => { unlockSound(); micSupported ? listen(!mic.on) : note('Open this page in Google Chrome to use the microphone.'); };
+$('#lang').onchange = () => { if (mic.on) { listen(false); listen(true); } paint(); };
 
-// Sample calls, played from voice files in /audio. If a file is missing, the browser's own voice reads it.
-let clip;
-function play(file, text) {
-  return new Promise((done) => {
-    clip = new Audio(file);
-    const fallback = () => speak(text).then(done);
-    clip.onended = done; clip.onpause = done; clip.onerror = fallback;
-    clip.play().catch((e) => { if (e.name !== 'AbortError') fallback(); });
-  });
-}
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-function speak(text) {
-  const guard = wait(1500 + text.length * 90);
-  if (!window.speechSynthesis) return wait(1200 + text.length * 30);
-  return Promise.race([guard, new Promise((done) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-IN'; u.onend = done; u.onerror = () => wait(1500).then(done); speechSynthesis.speak(u);
-  })]);
-}
-function stopSample() { playing = 0; clip?.pause(); clip = null; window.speechSynthesis?.cancel(); $('#interim').textContent = ''; status(); }
+function stopSample() { playing = 0; stopVoice(); $('#interim').textContent = ''; status(); }
 document.querySelectorAll('[data-sample]').forEach((b) => (b.onclick = async () => {
-  unlockSound(); if (listening) listen(false); stopSample();
-  const id = (playing = Date.now()); status(); send({ type: 'reset' });
-  for (const [i, s] of SAMPLES[b.dataset.sample].entries()) {
-    $('#interim').textContent = s; await play(`/audio/${b.dataset.sample}-${i + 1}.wav`, s);
+  unlockSound(); if (mic.on) listen(false); stopSample();
+  const id = (playing = Date.now()), key = b.dataset.sample; status(); send({ type: 'reset' });
+  for (const [i, s] of CALLS[key].lines.entries()) {
+    $('#interim').textContent = s; await playVoice(`${key}-${i + 1}`, s);
     if (playing !== id) return;
-    $('#interim').textContent = ''; hear(s); await wait(700);
+    $('#interim').textContent = ''; hear(s); await wait(1100); await warning;
     if (playing !== id) return;
   }
   stopSample();
@@ -148,14 +109,9 @@ document.querySelectorAll('[data-sample]').forEach((b) => (b.onclick = async () 
 $('#type').onsubmit = (e) => { e.preventDefault(); unlockSound(); hear($('#text').value); $('#text').value = ''; };
 $('#reset').onclick = () => { stopSample(); $('#reply').hidden = true; send({ type: 'reset' }); };
 $('#family').onclick = () => $('#pair').showModal();
+$('#practice').onclick = () => { if (mic.on) listen(false); stopSample(); document.dispatchEvent(new Event('drill')); };
 $('#report').onclick = () => {
-  if (!state.entries.length) return note('Nothing to save yet.');
-  const t = [
-    'SCAMSHIELD LIVE: CALL EVIDENCE', `Call started: ${new Date(state.startedAt).toLocaleString('en-IN')}`, `Risk score: ${state.risk}/100`,
-    'Report cyber fraud: call 1930 or visit cybercrime.gov.in', 'Automatic transcript and AI assessment. May contain errors.', '',
-    ...state.entries.flatMap((e) => [`[${new Date(e.at).toLocaleTimeString('en-IN')}] ${e.text}`, ...e.tactics.map((x) => `    ${LABEL[x.name]} (${Math.round(x.confidence * 100)}%): "${x.because}"`), `    SHA-256 ${e.hash}`]),
-    '', `Final fingerprint: ${state.hash}`,
-  ].join('\r\n');
-  const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/plain' })); a.download = `scamshield-evidence-${room}.txt`; a.click();
-  note('Evidence file saved.');
+  if (!state.entries.length) return note('Nothing to report yet.');
+  localStorage.setItem('scamshield-report', JSON.stringify(state));
+  window.open('/report.html', '_blank');
 };

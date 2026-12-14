@@ -11,7 +11,7 @@ for (const [kind, list] of Object.entries(JSON.parse(readFileSync(`data/${file}.
     const call = new Call(), path = [];
     for (const l of lines) { await call.hear(l, live); path.push(call.risk); }
     tally[key][call.level]++;
-    console.log(`${kind.padEnd(7)} ${call.level.padEnd(8)} ${path.join(' > ').padEnd(22)} ${(call.type ?? '').padEnd(9)} ${lines[0].slice(0, 50)}`);
+    console.log(`${kind.padEnd(7)} ${call.level.padEnd(8)} ${path.join(' > ').padEnd(22)} ${(call.kind ?? '').padEnd(9)} ${lines[0].slice(0, 50)}`);
   }
 }
 console.table(tally);
