@@ -1,60 +1,59 @@
-// The laptop's side of a call: ring, answer, talk, hang up.
+// The laptop's side of a call: ring, answer, talk, hang up. Sound travels through this laptop's own server,
+// so it works on any network where the phone could open the page.
 import { $ } from './shared.js';
+import { capture, Voice } from './sound.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const gathered = (p) => new Promise((r) => {
-  if (p.iceGatheringState === 'complete') return r();
-  p.addEventListener('icegatheringstatechange', () => p.iceGatheringState === 'complete' && r());
-  setTimeout(r, 2500);
-});
 
 export class Phone {
-  // onAnswer(remoteStream) runs when the caller can be heard, onEnd(talked) when the call is over.
-  constructor({ signal, ring, onAnswer, onEnd, onProblem }) {
-    Object.assign(this, { signal, ring, onAnswer, onEnd, onProblem });
+  // onAnswer(callerStream) runs when the call starts, onPiece(sound) for everything the caller says, onEnd(talked) when it is over.
+  constructor({ signal, sendSound, ring, onAnswer, onPiece, onEnd, onProblem }) {
+    Object.assign(this, { signal, sendSound, ring, onAnswer, onPiece, onEnd, onProblem });
     $('#answer').onclick = () => this.answer();
     $('#decline').onclick = () => { this.signal({ type: 'bye', declined: true }); this.#close(); };
     $('#hangup').onclick = () => { this.signal({ type: 'bye' }); this.#close(); };
     $('#incoming').addEventListener('cancel', (e) => e.preventDefault());
   }
 
-  get busy() { return !!this.offer; }
+  get busy() { return !!this.call; }
 
   receive(m) {
     if (m.type === 'bye') return this.#close();
     if (m.type !== 'ring') return;
     if (this.busy) return this.signal({ type: 'bye', declined: true });
-    this.offer = m.sdp; this.name = m.name; this.talked = false;
+    this.call = {}; this.talked = false; this.pieces = 0;
     $('#who').textContent = $('#talkingto').textContent = m.name;
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     $('#incoming').showModal(); $('#answer').focus();
     this.#ringing();
   }
 
-  async #ringing() { const o = this.offer; while (this.offer === o && $('#incoming').open) { this.ring(); await wait(2200); } }
+  async #ringing() { const c = this.call; while (this.call === c && $('#incoming').open) { this.ring(); await wait(2200); } }
+
+  // Sound from the caller.
+  hear(buf) {
+    if (!this.talked) return;
+    this.pieces++;
+    this.voice.play(buf);
+    this.onPiece(buf);
+  }
 
   async answer() {
     $('#incoming').close();
-    const pc = (this.pc = new RTCPeerConnection());
-    pc.ontrack = (e) => {
-      const stream = e.streams[0];
-      $('#callsound').srcObject = stream;
-      $('#callsound').play().catch(() => {});
-      if (!this.talked) { this.talked = true; this.#timer(); this.onAnswer(stream); }
-    };
-    pc.onconnectionstatechange = () => {
-      if (pc !== this.pc) return;
-      if (pc.connectionState === 'failed') { this.onProblem('The call could not connect. Put both devices on the same Wi-Fi.'); this.signal({ type: 'bye' }); this.#close(); }
-    };
-    try {
-      this.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch { this.onProblem('Microphone is blocked, so the caller cannot hear you. Allow it in the address bar.'); }
-    if (pc !== this.pc) return this.mic?.getTracks().forEach((t) => t.stop());
-    this.mic?.getTracks().forEach((t) => pc.addTrack(t, this.mic));
-    await pc.setRemoteDescription({ type: 'offer', sdp: this.offer });
-    await pc.setLocalDescription(await pc.createAnswer());
-    await gathered(pc);
-    if (pc === this.pc) this.signal({ type: 'answer', sdp: pc.localDescription.sdp });
+    const call = this.call;
+    if (!call) return;
+    this.ctx = new AudioContext(); this.ctx.resume();
+    this.voice = new Voice(this.ctx);
+    this.talked = true;
+    this.#timer();
+    this.onAnswer(this.voice.stream);
+    this.signal({ type: 'answered' });
+    setTimeout(() => { if (call === this.call && !this.pieces) this.onProblem("No sound is arriving from the caller's phone. Ask them to allow the microphone and call again."); }, 5000);
+    let mic;
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { return this.onProblem('Microphone is blocked, so the caller cannot hear you. Allow it in the address bar.'); }
+    if (call !== this.call) return mic.getTracks().forEach((t) => t.stop());
+    this.mic = mic;
+    capture(this.ctx, mic, (buf) => call === this.call && this.sendSound(buf));
   }
 
   #timer() {
@@ -63,13 +62,12 @@ export class Phone {
   }
 
   #close() {
-    if (!this.offer) return;
-    const talked = this.talked, pc = this.pc;
-    this.offer = this.pc = null; this.talked = false;
+    if (!this.call) return;
+    const { talked, ctx } = this;
+    this.call = this.ctx = null; this.talked = false;
     clearInterval(this.tick);
     if ($('#incoming').open) $('#incoming').close();
     this.mic?.getTracks().forEach((t) => t.stop()); this.mic = null;
-    // Listening stops first, so the last words are kept. Then the line closes.
-    Promise.resolve(this.onEnd(talked)).finally(() => pc?.close());
+    Promise.resolve(this.onEnd(talked)).finally(() => ctx?.close());
   }
 }

@@ -95,3 +95,6 @@ footer.calling>:not(.oncall,.check,#lang,#meter,#note){display:none}
 #afterbody{font-size:24px;font-weight:600;line-height:1.3}#after ul{margin:18px 0 28px;padding-left:22px;font-size:19px;display:grid;gap:6px}
 .field{display:block;font-weight:600}.field input{display:block;width:100%;margin-top:6px;min-height:54px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff14}
 .phone .actions.single{grid-template-columns:1fr}
+
+.line p.meaning{font-size:16.5px;line-height:1.4;color:var(--pink);margin-top:4px}.phone .line p.meaning{color:var(--soft);font-size:16px}
+.tactics [data-t=illegal]:not(.hit){display:none}

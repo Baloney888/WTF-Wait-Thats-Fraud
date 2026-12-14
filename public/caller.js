@@ -1,63 +1,72 @@
-// The caller's phone. Sound goes straight to the laptop; only the introduction passes through the server.
+// The caller's phone. Sound goes to the laptop's server over ordinary https requests, the same way the ring does.
+import { capture, level, Voice } from './sound.js';
 const $ = (s) => document.querySelector(s);
 const room = new URLSearchParams(location.search).get('room') ?? '', api = `/api/call/${encodeURIComponent(room)}`;
-let pc, events, mic, timer, giveUp;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let call = null; // { ctx, mic, events, voice, out, timer, giveUp }
 
-const show = (title, info, live) => { $('#title').textContent = title; $('#info').textContent = info; $('#live').textContent = live; $('#live').classList.toggle('on', !!pc); };
+const show = (title, info, live) => { $('#title').textContent = title; $('#info').textContent = info; $('#live').textContent = live; $('#live').classList.toggle('on', !!call); };
 const post = (m) => fetch(api, { method: 'POST', body: JSON.stringify(m) });
-
-// Wait until this device has listed its network addresses, then everything fits in one message.
-export const gathered = (p) => new Promise((r) => {
-  if (p.iceGatheringState === 'complete') return r();
-  p.addEventListener('icegatheringstatechange', () => p.iceGatheringState === 'complete' && r());
-  setTimeout(r, 2500);
-});
 
 async function dial() {
   if (!navigator.mediaDevices) return show('Open the secure link', 'Scan the code on the laptop again. The address must start with https.', 'Not ready');
   $('#dial').disabled = true;
+  const ctx = new AudioContext(); ctx.resume(); // must start inside the tap
+  let mic;
   try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch {
-    $('#dial').disabled = false;
+    $('#dial').disabled = false; ctx.close();
     return show('Microphone is blocked', 'Allow the microphone for this page, then try again.', 'Not ready');
   }
-  pc = new RTCPeerConnection();
-  mic.getTracks().forEach((t) => pc.addTrack(t, mic));
-  pc.ontrack = (e) => { $('#sound').srcObject = e.streams[0]; };
-  pc.onconnectionstatechange = () => {
-    if (pc?.connectionState === 'connected') talking();
-    if (pc?.connectionState === 'failed') end('Could not connect', 'Put both devices on the same Wi-Fi. If this phone is sharing the hotspot, call from another phone.');
-  };
-  events = new EventSource(api + '/events');
-  events.onerror = () => { if (events?.readyState === 2) end('Could not reach the laptop', 'The line may be busy, or the code is old. Scan the code again.'); };
-  events.onmessage = async (e) => {
+  ctx.resume();
+  const c = (call = { ctx, mic, out: [], voice: new Voice(ctx), events: new EventSource(api + '/events') });
+  c.events.onerror = () => { if (c === call && c.events.readyState === 2) end('Could not reach the laptop', 'The line may be busy, or the code is old. Scan the code again.'); };
+  c.events.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.type === 'answer') { await pc?.setRemoteDescription({ type: 'answer', sdp: m.sdp }); show('Connecting', 'One moment.', 'Connecting'); }
+    if (c !== call) return;
+    if (m.type === 'answered') talk(c);
+    if (m.type === 'voice') c.voice.play(Uint8Array.from(atob(m.pcm), (x) => x.charCodeAt(0)).buffer);
     if (m.type === 'bye') end('Call ended', m.declined ? 'The call was declined.' : 'They hung up.');
   };
-  await new Promise((r) => { events.onopen = r; setTimeout(r, 4000); });
-  if (!pc) return;
-  await pc.setLocalDescription(await pc.createOffer());
-  await gathered(pc);
-  const res = await post({ type: 'ring', name: $('#name').value.trim(), sdp: pc.localDescription.sdp }).catch(() => null);
+  await new Promise((r) => { c.events.onopen = r; setTimeout(r, 4000); });
+  if (c !== call) return;
+  const res = await post({ type: 'ring', name: $('#name').value.trim() }).catch(() => null);
   if (!res?.ok) return end('Could not reach the laptop', 'Scan the code on the laptop again.');
   $('#namebox').hidden = true;
   $('#dial').disabled = false; $('#dial').textContent = 'Hang up';
   show('Calling', 'Waiting for an answer.', 'Ringing');
-  giveUp = setTimeout(() => { post({ type: 'bye' }); end('No answer', 'Try again.'); }, 45000);
+  c.giveUp = setTimeout(() => { post({ type: 'bye' }); end('No answer', 'Try again.'); }, 45000);
 }
-function talking() {
-  clearTimeout(giveUp);
-  if (timer) return;
+
+async function talk(c) {
+  clearTimeout(c.giveUp);
+  if (c.timer) return;
   const from = Date.now();
-  const tick = () => show('On the call', 'Speak normally.', new Date(Date.now() - from).toISOString().slice(14, 19));
-  tick(); timer = setInterval(tick, 1000);
+  let loudAt = from;
+  const tick = () => show('On the call', Date.now() - loudAt > 5000 ? 'I hear silence. Speak louder, or check this phone\'s microphone.' : 'Speak normally.', new Date(Date.now() - from).toISOString().slice(14, 19));
+  tick(); c.timer = setInterval(tick, 1000);
+  $('#meter').hidden = false;
+  navigator.wakeLock?.request('screen').catch(() => {});
+  await capture(c.ctx, c.mic, (buf) => {
+    const v = level(buf);
+    if (v > 0.05) loudAt = Date.now();
+    $('#level').style.transform = `scaleX(${v})`;
+    c.out.push(new Uint8Array(buf));
+    if (c.out.length > 100) c.out.shift(); // keep at most 10 seconds if the network stalls
+  });
+  // One request at a time, so the sound stays in order.
+  while (c === call) {
+    const now = c.out.splice(0);
+    if (now.length) await fetch(api + '/voice', { method: 'POST', body: new Blob(now) }).catch(() => c.out.unshift(...now));
+    await wait(80);
+  }
 }
+
 function end(title, info) {
-  clearTimeout(giveUp); clearInterval(timer); timer = null;
-  events?.close(); pc?.close(); mic?.getTracks().forEach((t) => t.stop());
-  pc = events = mic = null;
+  const c = call; call = null;
+  if (c) { clearTimeout(c.giveUp); clearInterval(c.timer); c.events.close(); c.mic.getTracks().forEach((t) => t.stop()); c.ctx.close(); }
+  $('#meter').hidden = true;
   $('#namebox').hidden = false; $('#dial').disabled = false; $('#dial').textContent = 'Call again';
   show(title, info, 'Ended');
 }
-$('#dial').onclick = async () => { if (!pc) return dial(); await post({ type: 'bye' }).catch(() => {}); end('Call ended', 'You hung up.'); };
-window.addEventListener('pagehide', () => { if (pc) navigator.sendBeacon(api, JSON.stringify({ type: 'bye' })); });
+$('#dial').onclick = async () => { if (!call) return dial(); await post({ type: 'bye' }).catch(() => {}); end('Call ended', 'You hung up.'); };
+window.addEventListener('pagehide', () => { if (call) navigator.sendBeacon(api, JSON.stringify({ type: 'bye' })); });

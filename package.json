@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "train": "node train.js",
+    "train": "node train.js && node train-slang.js",
     "start": "node server.js",
+    "check": "node check.js",
     "evaluate": "node evaluate.js"
   },
   "keywords": [],

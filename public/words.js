@@ -22,6 +22,15 @@ export const SAY = {
     back: 'ಕರೆ ಮಾಡಿದವರಿಗೆ ಹೀಗೆ ಹೇಳಿ',
   },
 };
+// When the caller wants something illegal, "scam" would be the wrong word.
+export const ILLEGAL = {
+  en: { caution: ['Be careful with this caller', 'This may be about something illegal. Do not agree to anything.'], danger: ['Illegal request. Hang up', 'Do not agree, carry or pay for anything. To report drugs, call 1933.'],
+    after: ['The caller asked for something illegal', 'Please do not follow their instructions.', ['Do not buy, carry or keep anything for them.', 'Do not send any money.', 'To report drugs, call 1933. In danger, call 112.']] },
+  hi: { caution: ['इस कॉलर से सावधान रहें', 'यह गैरकानूनी काम हो सकता है। किसी बात पर हाँ न कहें।'], danger: ['गैरकानूनी माँग। फोन काट दें', 'कुछ न खरीदें, न पहुँचाएं। ड्रग्स की शिकायत के लिए 1933 पर कॉल करें।'],
+    after: ['कॉलर ने गैरकानूनी काम के लिए कहा', 'कृपया उनकी बात न मानें।', ['उनके लिए कुछ न खरीदें, न रखें, न पहुँचाएं।', 'पैसे न भेजें।', 'ड्रग्स की शिकायत: 1933। खतरा हो तो 112।']] },
+  kn: { caution: ['ಈ ಕರೆಯ ಬಗ್ಗೆ ಎಚ್ಚರ', 'ಇದು ಕಾನೂನುಬಾಹಿರ ವಿಷಯ ಇರಬಹುದು. ಯಾವುದಕ್ಕೂ ಒಪ್ಪಬೇಡಿ.'], danger: ['ಕಾನೂನುಬಾಹಿರ ಬೇಡಿಕೆ. ಫೋನ್ ಕಟ್ ಮಾಡಿ', 'ಏನನ್ನೂ ಕೊಳ್ಳಬೇಡಿ, ಸಾಗಿಸಬೇಡಿ. ಡ್ರಗ್ಸ್ ಬಗ್ಗೆ ದೂರು ನೀಡಲು 1933 ಗೆ ಕರೆ ಮಾಡಿ.'],
+    after: ['ಕಾನೂನುಬಾಹಿರ ಕೆಲಸ ಕೇಳಿದ ಕರೆ', 'ದಯವಿಟ್ಟು ಅವರು ಹೇಳಿದಂತೆ ಮಾಡಬೇಡಿ.', ['ಅವರಿಗಾಗಿ ಏನನ್ನೂ ಕೊಳ್ಳಬೇಡಿ, ಇಟ್ಟುಕೊಳ್ಳಬೇಡಿ, ಸಾಗಿಸಬೇಡಿ.', 'ಹಣ ಕಳುಹಿಸಬೇಡಿ.', 'ಡ್ರಗ್ಸ್ ದೂರು: 1933. ಅಪಾಯವಿದ್ದರೆ 112.']] },
+};
 // Scam type -> name, and one safe sentence that calls the bluff.
 export const TYPES = {
   arrest: ['Digital arrest scam', { en: 'I will come to the police station myself. Which one is it?', hi: 'मैं खुद पुलिस थाने आऊँगा। कौन सा थाना है?', kn: 'ನಾನೇ ಪೊಲೀಸ್ ಠಾಣೆಗೆ ಬರುತ್ತೇನೆ. ಯಾವ ಠಾಣೆ?' }],
@@ -33,5 +42,6 @@ export const TYPES = {
   tech: ['Tech support scam', { en: 'I will not install anything or share my screen.', hi: 'मैं कोई ऐप नहीं डालूँगा, स्क्रीन भी शेयर नहीं करूँगा।', kn: 'ನಾನು ಯಾವ ಆ್ಯಪ್ ಹಾಕುವುದಿಲ್ಲ, ಸ್ಕ್ರೀನ್ ಹಂಚುವುದಿಲ್ಲ.' }],
   prize: ['Prize or investment scam', { en: 'I do not pay to receive a prize.', hi: 'इनाम लेने के लिए मैं पैसे नहीं देता।', kn: 'ಬಹುಮಾನಕ್ಕಾಗಿ ನಾನು ಹಣ ಕೊಡುವುದಿಲ್ಲ.' }],
   blackmail: ['Blackmail', { en: 'I am not paying. I am reporting this to 1930.', hi: 'मैं पैसे नहीं दूँगा। मैं 1930 पर शिकायत कर रहा हूँ।', kn: 'ನಾನು ಹಣ ಕೊಡುವುದಿಲ್ಲ. 1930 ಗೆ ದೂರು ಕೊಡುತ್ತೇನೆ.' }],
+  illegal: ['Illegal request', { en: 'No. Do not call me about this again.', hi: 'नहीं। इस बारे में मुझे फिर फोन मत करना।', kn: 'ಬೇಡ. ಈ ವಿಷಯಕ್ಕೆ ಮತ್ತೆ ಕರೆ ಮಾಡಬೇಡಿ.' }],
   unknown: ['Suspicious call', { en: 'I will check this myself and call back.', hi: 'मैं खुद पता करके वापस फोन करूँगा।', kn: 'ನಾನೇ ಪರಿಶೀಲಿಸಿ ವಾಪಸ್ ಕರೆ ಮಾಡುತ್ತೇನೆ.' }],
 };

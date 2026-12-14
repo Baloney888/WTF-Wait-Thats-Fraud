@@ -1,14 +1,14 @@
-import { $, el, LABEL } from './shared.js';
+import { $, el, found, LABEL } from './shared.js';
 import { TYPES } from './words.js';
 
 const data = JSON.parse(localStorage.getItem('scamshield-report') ?? 'null');
-if (data?.entries?.length) draw(data);
+if (data?.entries?.length) { data.entries.forEach((e) => { e.risk = e.now ?? e.risk; }); draw(data); }
 
 function draw({ entries, risk, level, kind, hash, startedAt }) {
   const page = $('#page'), time = (t) => new Date(t).toLocaleTimeString('en-IN');
   const name = TYPES[kind ?? 'unknown'][0];
   const warned = entries.findIndex((e) => e.risk >= 35);
-  const asked = entries.findIndex((e) => e.tactics.some((t) => t.name === 'payment' || t.name === 'credentials'));
+  const asked = entries.findIndex((e) => found(e).some((t) => t.name === 'payment' || t.name === 'credentials'));
   let key = 'No warning was raised during this call.';
   if (warned >= 0 && asked > warned) key = `First warning on line ${warned + 1}, ${asked - warned} line${asked - warned > 1 ? 's' : ''} before the caller asked for money or codes.`;
   else if (warned >= 0) key = `First warning on line ${warned + 1}.`;
@@ -18,7 +18,7 @@ function draw({ entries, risk, level, kind, hash, startedAt }) {
     el('p', 'key', key), el('h2', '', 'How the risk rose'), chart(entries, warned, asked),
     Object.assign(el('p', 'soft noprint', 'Point at the chart to read each line.'), { id: 'tip' }),
     el('h2', '', 'What was said'), table(entries, time));
-  if (level !== 'calm') page.append(...complaint({ entries, risk, name, hash, startedAt, time }));
+  if (level !== 'calm' && kind !== 'illegal') page.append(...complaint({ entries, risk, name, hash, startedAt, time }));
   const print = el('button', '', 'Print or save as PDF'); print.onclick = () => window.print();
   page.append(el('h2', '', 'Evidence fingerprint'), el('p', 'soft', 'Each line is sealed together with the one before it. Keep this code to show later that the transcript was not changed.'), el('code', '', hash),
     el('p', 'soft', 'Automatic transcript and AI assessment. Both may contain errors.'), print);
@@ -60,7 +60,7 @@ function table(entries, time) {
   t.append(head);
   entries.forEach((e) => {
     const r = el('tr'), said = el('td', '', e.text);
-    e.tactics.forEach((x) => said.append(el('small', '', `${LABEL[x.name]}: "${x.because}"`)));
+    found(e).forEach((x) => said.append(el('small', '', `${LABEL[x.name]}: "${x.because}"${x.meaning ? `. Gemini: ${x.meaning}` : ''}`)));
     r.append(el('td', 'soft', time(e.at)), said, el('td', '', e.risk)); t.append(r);
   });
   return t;
@@ -73,7 +73,7 @@ function complaint({ entries, risk, name, hash, startedAt, time }) {
     'To: National Cyber Crime Reporting Portal (cybercrime.gov.in, helpline 1930)', `Subject: Complaint about a suspected fraud call (${name})`, '',
     `My name is ${f.name.value || '[your name]'}. On ${new Date(startedAt).toLocaleString('en-IN')} I received a call from ${f.number.value || '[caller number]'}.`,
     `Amount lost: ${f.amount.value || '[amount, or none]'}.`, '', 'During the call the caller:',
-    ...entries.filter((e) => e.tactics.length).map((e) => `- ${time(e.at)}: said "${e.text}" (${e.tactics.map((t) => LABEL[t.name].toLowerCase()).join(', ')})`),
+    ...entries.filter((e) => found(e).length).map((e) => `- ${time(e.at)}: said "${e.text}" (${found(e).map((t) => LABEL[t.name].toLowerCase()).join(', ')})`),
     '', `An automatic tool rated this call ${risk} out of 100 for scam risk.`, `Transcript fingerprint (SHA-256): ${hash}`, '', 'I request you to register this complaint and investigate.'].join('\n'));
   for (const [k, t] of [['name', 'Your name'], ['number', "Caller's number"], ['amount', 'Amount lost']]) {
     const l = el('label', '', t); f[k] = el('input'); f[k].oninput = write; l.append(f[k]); grid.append(l);

@@ -12,12 +12,12 @@ const send = connect(() => ({ role: 'guardian', room: new URLSearchParams(locati
   }
   if (m.type === 'ended' && m.level !== 'calm') {
     $('#verdict').textContent = 'The call has ended';
-    $('#advice').textContent = m.level === 'danger' ? 'It was likely a scam. Check that they did not pay or share a code.' : 'It was suspicious. Ask them what the caller wanted.';
+    $('#advice').textContent = m.kind === 'illegal' ? 'The caller asked for something illegal. Talk to them.' : m.level === 'danger' ? 'It was likely a scam. Check that they did not pay or share a code.' : 'It was suspicious. Ask them what the caller wanted.';
     alarm();
   }
   if (m.type !== 'state') return;
   document.body.dataset.level = m.level;
-  [$('#verdict').textContent, $('#advice').textContent] = SAY[m.level];
+  [$('#verdict').textContent, $('#advice').textContent] = m.level === 'danger' && m.kind === 'illegal' ? ['Step in now', 'The caller is asking for something illegal.'] : SAY[m.level];
   $('#risk').textContent = m.risk;
   $('#bar').style.width = m.risk + '%';
   $('#log').replaceChildren(...m.entries.reverse().map(renderLine));

@@ -3,8 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { embed, MODEL } from './lib/embed.js';
 import { parse, fit, predict, metrics } from './lib/classifier.js';
 
-const train = parse(readFileSync('data/train.tsv', 'utf8'));
-const test = parse(readFileSync('data/test.tsv', 'utf8'));
+const six = (rows) => rows.map((r) => ({ ...r, y: r.y.slice(0, 6) })); // the seventh sign has its own step: train-slang.js
+const train = six(parse(readFileSync('data/train.tsv', 'utf8')));
+const test = six(parse(readFileSync('data/test.tsv', 'utf8')));
 const seen = new Set(train.map((r) => r.text.toLowerCase()));
 if (test.some((r) => seen.has(r.text.toLowerCase()))) throw new Error('Test sentence leaked into training data');
 

@@ -1,6 +1,6 @@
 // The verdict when a call is over: a window on screen, plus a system notification.
 import { $, el } from './shared.js';
-import { TYPES } from './words.js';
+import { TYPES, ILLEGAL } from './words.js';
 
 const TEXT = {
   en: {
@@ -25,7 +25,7 @@ const TEXT = {
 export const askToNotify = () => { if (window.Notification?.permission === 'default') Notification.requestPermission(); };
 
 export function showVerdict({ level, kind, risk, lines }, lang) {
-  const key = lines ? level : 'none', [title, body, todo] = TEXT[lang][key];
+  const key = lines ? level : 'none', [title, body, todo] = kind === 'illegal' && key === 'danger' ? ILLEGAL[lang].after : TEXT[lang][key];
   const box = $('#after');
   box.dataset.level = key === 'none' ? 'caution' : level;
   $('#aftertitle').textContent = title; $('#aftertitle').lang = lang;
