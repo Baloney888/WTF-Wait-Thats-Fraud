@@ -47,7 +47,7 @@ flowchart LR
 2. Seven logistic-regression classifiers, which we trained on `data/train.tsv` and `data/slang.tsv`, score the signs. There is no keyword list.
 3. The risk engine combines the evidence over the call. The tactic weights are our own judgement (see `lib/analyse.js`). No single scam tactic can reach red by itself. A clear request for something illegal can.
 4. A second small classifier, trained on `data/types.tsv`, names the kind of scam. If it is unsure it says nothing.
-5. The local result appears first. Gemini then reads the conversation so far and can add evidence, with a one-sentence reason. Its answer must point to a real line, and it can never lower the risk. If it is slow or offline, the local result stands.
+5. The local result appears first. Gemini then reads the conversation so far and can add evidence, with a one-sentence reason. Its answer must point to a real line, and it can never hide a scam sign. The only thing it may clear is a mistaken drug alarm. If it is slow or offline, the local result stands.
 6. To explain a result, we remove each three-word phrase in turn and highlight the one the model depended on most.
 
 ## Results
@@ -91,7 +91,7 @@ Open http://localhost:3000. Calls from a phone use https://[laptop address]:3443
 | Server | Node.js, Express, WebSocket |
 | Model | Transformers.js, multilingual-e5-small, our own logistic regression |
 | Speech | Sarvam Saaras v4, with the Web Speech API as backup |
-| Context and slang | Gemini 4 Hydrogen, with Gemini 3.5 Flash-Lite as backup |
+| Context and slang | Gemini 3.1 Flash-Lite, with other Gemini models as backup |
 | Calls | Live audio through our own server (Web Audio, HTTPS and WebSocket) |
 | Sample call voices | AI-generated Indian voices from Kokoro-82M (open source), saved in `public/audio` |
 

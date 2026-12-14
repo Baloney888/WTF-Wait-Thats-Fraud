@@ -30,7 +30,7 @@ Red needs several tactics together. One scam tactic alone turns amber at most, b
 
 ## Likely questions
 - **Is it hard coded?** No. Type any sentence. Open `data/train.tsv` and `train.js`, or run `npm run evaluate` live. The practice and sample calls are scripted, but their scores are live.
-- **Did you train the AI?** We trained the seven detectors and the scam-type classifier. Gemini adds a second opinion, and the app still works without it. The sentence model underneath is open source and pre-trained.
+- **Did you train the AI?** We trained the seven detectors and the scam-type classifier. Gemini adds a second opinion and clears mistaken drug alarms, and the app still works without it. The sentence model underneath is open source and pre-trained.
 - **Where is the data from?** We wrote it for this project, based on known scam patterns. Real recordings with consent are the next step.
 - **How accurate is it?** On 20 new calls we scored once at the end, it warned on 8 of 10 scams, and 9 of 10 normal calls stayed green. We wrote the calls ourselves, so real-world accuracy still has to be measured.
 - **What does it get wrong?** It missed a vague blackmail call and a Hinglish credit-card call. One laptop repair call turned amber.

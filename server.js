@@ -107,12 +107,12 @@ function think(room) {
   room.thinking ??= (async () => {
     while (room.dirty) {
       await wait(Math.max(0, room.thinkAt - Date.now()));
-      room.dirty = false; room.thinkAt = Date.now() + 2500;
+      room.dirty = false; room.thinkAt = Date.now() + 5000; // free limits are small
       const epoch = room.epoch;
       try {
-        const result = await assess(room.call.entries.slice(-25));
+        const lines = room.call.entries.slice(-25), result = await assess(lines);
         await room.enqueue(() => {
-          if (epoch !== room.epoch || !room.call.review(result)) return;
+          if (epoch !== room.epoch || !room.call.review(result, lines.map((e) => e.n))) return;
           toAll(room.hosts, { type: 'understood', ...room.call.snapshot() });
           toAll(room.guardians, guardianView(room.call));
         });

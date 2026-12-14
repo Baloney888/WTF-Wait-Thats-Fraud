@@ -11,7 +11,7 @@ export const el = (tag, cls, text) => {
   return n;
 };
 // What the local model found, plus anything extra that Gemini understood.
-export const found = (e) => [...e.tactics, ...(e.ai ?? []).filter((a) => !e.tactics.some((t) => t.name === a.name))];
+export const found = (e) => [...e.tactics.filter((t) => !(e.cleared && t.name === 'illegal')), ...(e.ai ?? []).filter((a) => !e.tactics.some((t) => t.name === a.name))];
 const bare = (w) => w.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 // Highlights exactly the words the model says it relied on.
 export function renderLine(entry) {
