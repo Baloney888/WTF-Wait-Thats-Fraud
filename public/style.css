@@ -14,7 +14,7 @@ button.main.on{background:none;color:var(--ink);border-color:currentColor}
 h1,h2,p{margin:0}
 .app{height:100vh;display:grid;grid-template:auto 1fr auto/minmax(0,1.15fr) minmax(0,1fr);gap:0 40px;padding:22px 36px 26px;max-width:1720px;margin:auto}
 header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding-bottom:18px}
-.name{font-weight:750;font-size:22px}
+.name{font-weight:650;font-size:20px;white-space:nowrap}.name b{font-weight:800;font-size:28px;letter-spacing:-.01em;margin-right:2px}
 .live{color:var(--soft)}
 .live.on::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:8px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}

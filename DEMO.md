@@ -1,4 +1,4 @@
-# Demo script (3 minutes): before, during, after
+# WTF: Wait, That's Fraud. Demo script (3 minutes): before, during, after
 
 **Set up:** close other apps. Run `npm run check` to test both keys, then `npm start`, open http://localhost:3000 in Chrome, allow the microphone, pair the phone and tap "Turn on alarm". Press "New call". Speak close to the laptop.
 
@@ -12,7 +12,7 @@
 | 1:55 | Press Hang up. The warning appears | "The moment the call ends, it tells her not to follow their instructions." |
 | 2:05 | **After:** press See call report | Read the bold line aloud: "First warning came [X] lines before he asked for money." |
 | 2:25 | Scroll to the complaint | "And the complaint for the cybercrime portal is already drafted." |
-| 2:40 | Close | "Other tools check the number. We protect the person before, during and after the call." |
+| 2:40 | Close | "Other tools check the number. We protect the person before, during and after the call. WTF: Wait, That's Fraud." |
 
 **Set up the call before judging:** press Get a call, scan the code with the caller's phone, accept the privacy warning (Advanced, then continue) and allow the microphone. Make one test call. Keep that page open. The two people should stand apart, or the caller should use earphones, to avoid echo. If calling fails, use Start listening with the caller speaking near the laptop.
 

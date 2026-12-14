@@ -1,4 +1,4 @@
-# ScamShield Live
+# WTF: Wait, That's Fraud
 
 **Spots a scam call while it is happening, and brings the family in before the money goes.**
 
@@ -8,11 +8,11 @@ Built at Hack The Future, DSATM. Theme: Cybersecurity & Digital Safety.
 In "digital arrest" and fake-bank scams, callers pose as officials, frighten people, isolate them from family and push them to pay. Checking the phone number does not help when the number is new or the call comes over WhatsApp.
 
 ## Solution
-ScamShield Live listens to a call on speakerphone and looks at *what the caller is doing*, not who they say they are. It tracks six scam tactics (claiming authority, fear, isolation, urgency, asking for money, and asking for codes or access) and requests to do something illegal, including street slang such as "ganja leke aa". As they add up, the whole screen turns from green to amber to red.
+WTF listens to a call on speakerphone and looks at *what the caller is doing*, not who they say they are. It tracks six scam tactics (claiming authority, fear, isolation, urgency, asking for money, and asking for codes or access) and requests to do something illegal, including street slang such as "ganja leke aa". As they add up, the whole screen turns from green to amber to red.
 
 ## Features
 **Before a call**
-- Practice: hear realistic calls, hang up when you spot the scam, and compare yourself with ScamShield
+- Practice: hear realistic calls, hang up when you spot the scam, and compare yourself with WTF
 
 **During a call**
 - Real calls from another phone's browser, with only the caller's voice being checked

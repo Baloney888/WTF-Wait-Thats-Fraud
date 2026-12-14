@@ -1,7 +1,7 @@
 import { $, el, found, LABEL } from './shared.js';
 import { TYPES } from './words.js';
 
-const data = JSON.parse(localStorage.getItem('scamshield-report') ?? 'null');
+const data = JSON.parse(localStorage.getItem('wtf-report') ?? 'null');
 if (data?.entries?.length) { data.entries.forEach((e) => { e.risk = e.now ?? e.risk; }); draw(data); }
 
 function draw({ entries, risk, level, kind, hash, startedAt }) {

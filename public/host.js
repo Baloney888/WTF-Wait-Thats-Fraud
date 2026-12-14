@@ -160,6 +160,6 @@ $('#family').onclick = () => $('#pair').showModal();
 $('#practice').onclick = () => { if (mic.on) listen(false); stopSample(); document.dispatchEvent(new Event('drill')); };
 $('#report').onclick = () => {
   if (!state.entries.length) return note('Nothing to report yet.');
-  localStorage.setItem('scamshield-report', JSON.stringify(state));
+  localStorage.setItem('wtf-report', JSON.stringify(state));
   window.open('/report.html', '_blank');
 };

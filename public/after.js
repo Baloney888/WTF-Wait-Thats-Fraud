@@ -6,7 +6,7 @@ const TEXT = {
   en: {
     danger: ['That was likely a scam call', 'Please do not follow their instructions.', ['Do not send any money.', 'Do not share an OTP, PIN or password.', 'Do not install any app or open their links.', 'Already paid or shared a code? Call 1930 now.']],
     caution: ['That call was suspicious', 'Please do not act on it until you have checked.', ['Do not send money or share codes yet.', 'Call the real company on its official number.', 'Talk to someone you trust first.']],
-    calm: ['No scam signs in that call', 'ScamShield can miss things, so stay careful.', ['Never share an OTP or PIN, whoever asks.']],
+    calm: ['No scam signs in that call', 'WTF can miss things, so stay careful.', ['Never share an OTP or PIN, whoever asks.']],
     none: ['I could not hear the caller', 'So I cannot say if that call was safe.', ['Do not send money or share codes because of it.']],
   },
   hi: {
@@ -36,7 +36,7 @@ export function showVerdict({ level, kind, risk, lines }, lang) {
   if (!box.open) box.showModal();
   $('#afterdone').focus();
   if (window.Notification?.permission === 'granted') {
-    const n = new Notification(`ScamShield: ${title}`, { body: `${body} ${todo[0]}`, tag: 'scamshield', requireInteraction: key === 'danger', lang });
+    const n = new Notification(`WTF: ${title}`, { body: `${body} ${todo[0]}`, tag: 'wtf', requireInteraction: key === 'danger', lang });
     n.onclick = () => { window.focus(); n.close(); };
   }
 }

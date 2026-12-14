@@ -202,4 +202,4 @@ wss.on('connection', (ws, req) => {
 console.log('Loading language model...');
 await embed(['warm up']);
 createSecure(await certificate(lanIps()), app).listen(SECURE_PORT);
-server.listen(PORT, () => console.log(`ScamShield Live: http://localhost:${PORT}\nFamily phones join via ${baseUrl()}`));
+server.listen(PORT, () => console.log(`WTF: Wait, That's Fraud is running at http://localhost:${PORT}\nFamily phones join via ${baseUrl()}`));

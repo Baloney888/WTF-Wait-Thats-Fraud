@@ -1,4 +1,4 @@
-// Practice: hear a call, decide when to hang up, then compare with what ScamShield noticed.
+// Practice: hear a call, decide when to hang up, then compare with what WTF noticed.
 import { $, el, LABEL, connect } from './shared.js';
 import { CALLS } from './calls.js';
 import { playVoice, stopVoice } from './player.js';
@@ -49,7 +49,7 @@ function finish(hungUp) {
   $('#drilltitle').textContent = good ? (current.real ? 'Right. It was genuine' : 'Right. You stopped a scam') : current.real ? 'That one was genuine' : 'That was a scam';
   const warned = heard.find((m) => m.level !== 'calm');
   $('#drilltext').textContent = (hungUp ? `You hung up on line ${at}. ` : 'You stayed until the end. ')
-    + (warned ? `ScamShield warned on line ${warned.line}.` : 'ScamShield gave no warning on the lines it heard.');
+    + (warned ? `WTF warned on line ${warned.line}.` : 'WTF gave no warning on the lines it heard.');
   for (const m of heard) for (const t of m.entry.tactics) $('#drilllog').children[m.line - 1].append(el('small', '', LABEL[t.name]));
   queue.length ? button('Next call', next) : button(`Finish: ${right} of ${played} right`, () => box.close());
 }
