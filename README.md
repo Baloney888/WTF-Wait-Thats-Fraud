@@ -50,16 +50,14 @@ Reproduce with `npm run train` and `npm run evaluate`.
 
 | Test | Result |
 |---|---|
-| 57 held-out sentences | macro F1 0.82, 4 false alarms in 25 normal sentences |
-| 20 scam calls | 18 raised a warning (7 red, 11 amber), 2 missed |
-| 20 normal calls | 19 stayed green, 1 turned amber |
+| **20 new calls, scored once after training was frozen** (`data/calls3.json`) | **8 of 10 scams raised a warning (1 red, 7 amber). 9 of 10 normal calls stayed green** |
+| 40 development calls (`calls.json`, `calls2.json`) | 20 of 20 scams warned, 19 of 20 normal calls green. We used these to improve the model, so they overstate accuracy |
+| 57 test sentences | macro F1 0.83, 3 false alarms in 25 normal sentences. Also seen during development |
 | Scam type | 64 of 72 correct in cross-validation |
-
-We improved the model after seeing results on the sentences and on half of the calls (`data/calls.json`). The other half (`data/calls2.json`) was scored only after training was finished: 8 of 10 scams warned, 9 of 10 normal calls green.
 
 ## Limitations
 - The training and test sentences were written for this project and are not real call recordings, and the test sets are small. Real-world accuracy still has to be measured.
-- The two missed scam calls were very short and casual. One normal call, "bro send me the code", turned amber.
+- Missed in the final test: a vague blackmail call and a Hinglish credit-card call. A laptop repair call turned amber.
 - Kannada and Hinglish have the least training data. The scam type is sometimes wrong, mostly on Hinglish calls.
 - Chrome's speech recognition may send audio to Google. Tactic detection itself runs locally. On-device speech recognition is the next step.
 - The evidence fingerprint shows later edits only if someone kept the original fingerprint. The family phone displays the start of it.

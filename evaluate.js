@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Call } from './lib/analyse.js';
 
 const tally = {};
-for (const [file, live] of [['calls', false], ['calls2', true]])
+for (const [file, live] of [['calls', false], ['calls2', true], ['calls3', true]])
 for (const [kind, list] of Object.entries(JSON.parse(readFileSync(`data/${file}.json`, 'utf8')))) {
   const key = `${file} ${kind}`;
   tally[key] = { calm: 0, caution: 0, danger: 0 };
