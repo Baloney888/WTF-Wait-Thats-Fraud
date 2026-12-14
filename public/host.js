@@ -113,7 +113,16 @@ function listen(on) {
 $('#listen').onclick = () => { unlockSound(); SR ? listen(!listening) : note('Open this page in Google Chrome to use the microphone.'); };
 $('#lang').onchange = () => { if (listening) { listen(false); listen(true); } };
 
-// Sample calls, read aloud
+// Sample calls, played from voice files in /audio. If a file is missing, the browser's own voice reads it.
+let clip;
+function play(file, text) {
+  return new Promise((done) => {
+    clip = new Audio(file);
+    const fallback = () => speak(text).then(done);
+    clip.onended = done; clip.onpause = done; clip.onerror = fallback;
+    clip.play().catch((e) => { if (e.name !== 'AbortError') fallback(); });
+  });
+}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function speak(text) {
   const guard = wait(1500 + text.length * 90);
@@ -123,12 +132,12 @@ function speak(text) {
     u.lang = 'en-IN'; u.onend = done; u.onerror = () => wait(1500).then(done); speechSynthesis.speak(u);
   })]);
 }
-function stopSample() { playing = 0; window.speechSynthesis?.cancel(); $('#interim').textContent = ''; status(); }
+function stopSample() { playing = 0; clip?.pause(); clip = null; window.speechSynthesis?.cancel(); $('#interim').textContent = ''; status(); }
 document.querySelectorAll('[data-sample]').forEach((b) => (b.onclick = async () => {
   unlockSound(); if (listening) listen(false); stopSample();
   const id = (playing = Date.now()); status(); send({ type: 'reset' });
-  for (const s of SAMPLES[b.dataset.sample]) {
-    $('#interim').textContent = s; await speak(s);
+  for (const [i, s] of SAMPLES[b.dataset.sample].entries()) {
+    $('#interim').textContent = s; await play(`/audio/${b.dataset.sample}-${i + 1}.wav`, s);
     if (playing !== id) return;
     $('#interim').textContent = ''; hear(s); await wait(700);
     if (playing !== id) return;

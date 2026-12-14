@@ -65,6 +65,7 @@ Open http://localhost:3000. The family phone must be on the same Wi-Fi or hotspo
 | Server | Node.js, Express, WebSocket |
 | Model | Transformers.js, multilingual-e5-small, our own logistic regression |
 | Speech | Web Speech API |
+| Sample call voices | AI-generated with Kokoro-82M (open source), saved in `public/audio` |
 
 ## Team
 [Add team names]
