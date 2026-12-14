@@ -10,6 +10,11 @@ const send = connect(() => ({ role: 'guardian', room: new URLSearchParams(locati
     $('#verdict').textContent = 'This link has expired';
     $('#advice').textContent = 'Scan the QR code on the main screen again.';
   }
+  if (m.type === 'ended' && m.level !== 'calm') {
+    $('#verdict').textContent = 'The call has ended';
+    $('#advice').textContent = m.level === 'danger' ? 'It was likely a scam. Check that they did not pay or share a code.' : 'It was suspicious. Ask them what the caller wanted.';
+    alarm();
+  }
   if (m.type !== 'state') return;
   document.body.dataset.level = m.level;
   [$('#verdict').textContent, $('#advice').textContent] = SAY[m.level];

@@ -6,12 +6,15 @@
 |---|---|---|
 | 0:00 | Green screen | "Imagine your grandmother gets a call. He says he is from the CBI. Don't hang up. Don't tell your family." |
 | 0:15 | **Before:** press Practice, let the judge press Hang up | "First, practice. Hang up the moment you think it is a scam." |
-| 0:45 | **During:** press Start listening, judge plays the scammer | "Now try to scam me, in your own words. English, Hindi or Kannada." |
+| 0:45 | **During:** the judge calls the laptop from your teammate's phone. Press Answer and talk back | "Now call me and try to scam me, in your own words." |
 | 1:15 | Screen turns amber, then red and speaks | "It isn't matching keywords. It recognises the tactic, names the scam, and tells her what to say back." |
 | 1:40 | Hold up the family phone, tap "Tell them to hang up" | "Her son's phone just raised the alarm, and his message is on her screen." |
-| 2:00 | **After:** press Call report | Read the bold line aloud: "First warning came [X] lines before he asked for money." |
+| 1:55 | Press Hang up. The warning appears | "The moment the call ends, it tells her not to follow their instructions." |
+| 2:05 | **After:** press See call report | Read the bold line aloud: "First warning came [X] lines before he asked for money." |
 | 2:25 | Scroll to the complaint | "And the complaint for the cybercrime portal is already drafted." |
 | 2:40 | Close | "Other tools check the number. We protect the person before, during and after the call." |
+
+**Set up the call before judging:** press Get a call, scan the code with the caller's phone, accept the privacy warning (Advanced, then continue) and allow the microphone. Make one test call. Keep that page open. The two people should stand apart, or the caller should use earphones, to avoid echo. If calling fails, use Start listening with the caller speaking near the laptop.
 
 **Cue card for the judge** (use your own words, pause between lines):
 1. Say you are from the police, CBI or a bank.

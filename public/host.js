@@ -1,8 +1,10 @@
-import { $, el, LABEL, renderLine, alarm, unlockSound, connect } from './shared.js';
+import { $, el, LABEL, renderLine, alarm, ringtone, unlockSound, connect } from './shared.js';
 import { SAY, TYPES } from './words.js';
 import { CALLS } from './calls.js';
 import { Mic, micSupported } from './mic.js';
 import { playVoice, stopVoice } from './player.js';
+import { Phone } from './phone.js';
+import { showVerdict, askToNotify } from './after.js';
 import './drill.js';
 
 let state = { level: 'calm', risk: 0, evidence: {}, entries: [], kind: null };
@@ -53,7 +55,7 @@ const drawLog = () => $('#log').replaceChildren(...(state.entries.length ? state
 const guardians = (n) => ($('#family').textContent = n ? `${n} family phone${n > 1 ? 's' : ''} connected` : 'Add family phone');
 
 const send = connect(() => ({ role: 'host', ...(room && { room }) }), (m) => {
-  if (m.type === 'ready') { room = m.room; state = m; $('#qr').src = m.qr; $('#url').textContent = m.url; drawLog(); guardians(m.guardians); paint(); }
+  if (m.type === 'ready') { room = m.room; state = m; $('#qr').src = m.qr; $('#url').textContent = m.url; $('#dialqr').src = m.dialQr; $('#dialurl').textContent = m.dial; drawLog(); guardians(m.guardians); paint(); }
   if (m.type === 'guardians') guardians(m.count);
   if (m.type === 'reset') { state = m; $('#speed').textContent = ''; drawLog(); paint(); }
   if (m.type === 'heard') {
@@ -63,6 +65,8 @@ const send = connect(() => ({ role: 'host', ...(room && { room }) }), (m) => {
     $('#speed').textContent = `Last sentence checked in ${m.entry.ms} ms, on this laptop`;
     paint();
   }
+  if (m.type === 'call') phone.receive(m.signal);
+  if (m.type === 'ended') showVerdict(m, lang());
   if (m.type === 'reply') {
     const r = $('#reply');
     r.replaceChildren(el('small', '', 'Message from your family'), m.text);
@@ -72,7 +76,7 @@ const send = connect(() => ({ role: 'host', ...(room && { room }) }), (m) => {
 }, (ok) => { online = ok; status(); });
 
 function status() {
-  $('#live').textContent = !online ? 'Reconnecting' : mic.on ? 'Listening' : playing ? 'Playing a sample call' : 'Not listening';
+  $('#live').textContent = !online ? 'Reconnecting' : phone.busy ? 'On a call' : mic.on ? 'Listening' : playing ? 'Playing a sample call' : 'Not listening';
   $('#live').classList.toggle('on', online && (mic.on || !!playing));
 }
 const hear = (text, live = false) => { if (text.trim() && !send({ type: 'hear', text: text.trim(), live })) note('Not connected to the server. Trying again.'); };
@@ -83,15 +87,45 @@ const mic = new Mic({
   onLevel: (v) => ($('#level').style.transform = `scaleX(${v})`),
   onProblem: (t, fatal) => { note(t); if (fatal) listen(false); },
 });
-function listen(on) {
-  if (on) { stopSample(); note(''); mic.start($('#lang').value); } else mic.stop();
+function listen(on, remote = null) {
+  if (on) { stopSample(); note(''); mic.start($('#lang').value, remote); } else mic.stop();
   $('#listen').textContent = on ? 'Stop listening' : 'Start listening';
   $('#listen').classList.toggle('on', on);
   $('#meter').hidden = !on;
   status(); paint();
 }
-$('#listen').onclick = () => { unlockSound(); micSupported ? listen(!mic.on) : note('Open this page in Google Chrome to use the microphone.'); };
-$('#lang').onchange = () => { if (mic.on) { listen(false); listen(true); } paint(); };
+// Finish the last words, then ask the server for a verdict on the whole call.
+async function finish() {
+  await mic.finish();
+  listen(false); note('');
+  send({ type: 'end' });
+}
+$('#listen').onclick = () => {
+  unlockSound(); askToNotify();
+  if (!micSupported) return note('Open this page in Google Chrome to use the microphone.');
+  mic.on ? finish() : listen(true);
+};
+
+const phone = new Phone({
+  signal: (data) => send({ type: 'signal', data }),
+  ring: ringtone,
+  onAnswer: (stream) => {
+    stopSample(); if (mic.on) listen(false);
+    send({ type: 'reset' });
+    onCall(true);
+    micSupported ? listen(true, stream) : note('Use Google Chrome so that I can check the caller.');
+  },
+  onEnd: async (talked) => {
+    if (!talked) return;
+    await finish();
+    onCall(false);
+  },
+  onProblem: note,
+});
+function onCall(on) { $('#foot').classList.toggle('calling', on); $('#oncall').hidden = !on; status(); }
+$('#getcall').onclick = () => { unlockSound(); askToNotify(); $('#dialpad').showModal(); };
+$('#afterreport').onclick = () => { $('#after').close(); $('#report').click(); };
+$('#lang').onchange = () => { if (mic.on) { const remote = mic.remote; listen(false); listen(true, remote); } paint(); };
 
 function stopSample() { playing = 0; stopVoice(); $('#interim').textContent = ''; status(); }
 document.querySelectorAll('[data-sample]').forEach((b) => (b.onclick = async () => {

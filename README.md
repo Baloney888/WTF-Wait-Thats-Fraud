@@ -15,6 +15,7 @@ ScamShield Live listens to a call on speakerphone and looks at *what the caller 
 - Practice: hear realistic calls, hang up when you spot the scam, and compare yourself with ScamShield
 
 **During a call**
+- Real calls from another phone's browser, with only the caller's voice being checked
 - Live microphone transcription in English, Hindi and Kannada
 - Scores each sentence for six tactics and highlights the phrase that raised concern
 - Names the likely type of scam and gives one safe sentence to say back
@@ -22,6 +23,7 @@ ScamShield Live listens to a call on speakerphone and looks at *what the caller 
 - Pairs a family phone by QR code, sounds an alarm there, and lets family reply
 
 **After a call**
+- A notification with the verdict and what not to do, on the laptop and the family phone
 - Report with a risk timeline that shows how early the warning came
 - Complaint draft for cybercrime.gov.in, filled in from the call
 - Transcript in which each line's SHA-256 fingerprint depends on the line before it
@@ -68,7 +70,7 @@ Needs Node.js 20+ and Google Chrome. The first start downloads the language mode
 npm install
 npm start
 ```
-Open http://localhost:3000. The family phone must be on the same Wi-Fi or hotspot.
+Open http://localhost:3000. Calls from a phone use https://[laptop address]:3443 with a certificate made on the laptop, so the phone shows a privacy warning the first time. The family phone must be on the same Wi-Fi or hotspot.
 
 ## Tech stack
 | Part | Technology |
@@ -77,6 +79,7 @@ Open http://localhost:3000. The family phone must be on the same Wi-Fi or hotspo
 | Server | Node.js, Express, WebSocket |
 | Model | Transformers.js, multilingual-e5-small, our own logistic regression |
 | Speech | Web Speech API |
+| Calls | WebRTC, directly between the two devices |
 | Sample call voices | AI-generated Indian voices from Kokoro-82M (open source), saved in `public/audio` |
 
 ## Team

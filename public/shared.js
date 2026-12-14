@@ -43,6 +43,14 @@ export function alarm() {
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.26);
   });
 }
+export function ringtone() {
+  if (!audio) return;
+  [0, 0.45].forEach((d) => [440, 554].forEach((f) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+    o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 0.03); g.gain.setValueAtTime(0.12, t + 0.3); g.gain.linearRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.4);
+  }));
+}
 export function connect(params, onMessage, onStatus) {
   let ws, stopped = false;
   const open = () => {

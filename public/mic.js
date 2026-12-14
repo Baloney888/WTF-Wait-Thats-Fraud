@@ -11,8 +11,10 @@ export class Mic {
     this.on = false; this.muted = false;
   }
 
-  async start(lang) {
-    this.on = true; this.lang = lang;
+  // Pass a call's incoming sound as "remote" to listen to the caller instead of the microphone.
+  async start(lang, remote = null) {
+    this.on = true; this.lang = lang; this.ending = false;
+    this.remote = remote; this.track = remote?.getAudioTracks()[0] ?? null;
     this.lastWords = performance.now(); this.loudSince = 0;
     this.#listen();
     await this.#meter();
@@ -23,13 +25,24 @@ export class Mic {
     this.on = false;
     const r = this.rec; this.rec = null; r?.abort();
     cancelAnimationFrame(this.frame); clearTimeout(this.idle);
-    this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null;
+    if (!this.remote) this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = this.remote = this.track = null;
     this.ctx?.close(); this.ctx = null;
     this.onInterim(''); this.onLevel(0);
   }
 
-  // Ignore the laptop's own spoken warning.
+  // Let Chrome finish the last words before stopping.
+  async finish() {
+    if (!this.on) return;
+    this.ending = true;
+    try { this.rec?.stop(); } catch {}
+    await new Promise((r) => setTimeout(r, 1000));
+    this.stop();
+  }
+
+  // Ignore the laptop's own spoken warning. On a call we hear only the caller, so there is no need.
   mute(on) {
+    if (this.track) return;
     if (on) this.#flush();
     this.muted = on;
     if (!on && this.on) this.#restart();
@@ -73,10 +86,11 @@ export class Mic {
     rec.onend = () => {
       if (rec !== this.rec || !this.on) return;
       this.#flush();
+      if (this.ending) return;
       setTimeout(() => { if (this.on && rec === this.rec) this.#listen(); }, this.delay ?? 50);
       this.delay = undefined;
     };
-    try { rec.start(); } catch { setTimeout(() => { if (this.on && rec === this.rec) this.#listen(); }, 400); }
+    try { this.track ? rec.start(this.track) : rec.start(); } catch { this.track = null; setTimeout(() => { if (this.on && rec === this.rec) this.#listen(); }, 400); }
   }
 
   #restart() {
@@ -96,7 +110,8 @@ export class Mic {
 
   // A live level meter, so you can see whether the laptop hears anything at all.
   async #meter() {
-    try {
+    if (this.remote) this.stream = this.remote;
+    else try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
       if (!this.on) return stream.getTracks().forEach((t) => t.stop());
       this.stream = stream;
@@ -115,8 +130,10 @@ export class Mic {
       this.onLevel(smooth);
       const now = performance.now();
       if (level > 0.12) { heardAt = now; this.loudSince ||= now; } else if (now - heardAt > 1500) this.loudSince = 0;
-      if (now - heardAt > 8000 && now - this.lastWords > 8000) this.onProblem(`I hear silence from "${device}". Is it the right microphone?`);
+      if (now - heardAt > 8000 && now - this.lastWords > 8000) this.onProblem(this.remote ? 'The caller is quiet.' : `I hear silence from "${device}". Is it the right microphone?`);
       else if (!this.muted && this.loudSince && now - this.loudSince > 7000 && now - this.lastWords > 7000) {
+        // If this Chrome cannot read the call directly, use the microphone, which hears the speaker.
+        this.track = null;
         this.onProblem('I hear sound but no words. Come closer, or check the language.');
         this.loudSince = now; this.#restart();
       }

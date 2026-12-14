@@ -79,3 +79,19 @@ dialog code{word-break:break-all;display:block;margin-bottom:18px;font-size:15px
 #drillclose{position:absolute;right:26px;top:26px}#drilllog{height:min(330px,42vh);overflow:auto;margin:18px 0;display:flex;flex-direction:column;gap:12px}#drilllog p{font-size:20px;line-height:1.35}#drilllog small{display:inline-block;margin-left:10px;color:#a3101a;font-weight:650;font-size:15px}
 #drillbtns button{width:100%;min-height:60px;font-size:21px}#drill button.main{color:#fff}
 @media(max-height:860px) and (min-width:901px){.verdict{gap:14px}.verdict h1{font-size:clamp(40px,4.9vw,76px)}}
+
+footer.calling>:not(.oncall,.check,#lang,#meter,#note){display:none}
+.oncall{display:flex;align-items:center;gap:18px;font-size:21px}.oncall #calltime{font-variant-numeric:tabular-nums}
+#hangup,#decline{background:#8f0d17;color:#fff;border-color:#fff;font-weight:700}
+#incoming,#after{width:min(620px,94vw);max-width:none;padding:36px}
+#incoming{text-align:center;border-top:0}#incoming p{font-size:21px;color:var(--pmute)}#incoming h2{font-size:52px;line-height:1.05;margin:6px 0 30px;overflow-wrap:anywhere}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pick button{min-height:64px;font-size:21px;font-weight:700}.pick button[hidden]+button{grid-column:1/-1}
+#answer{background:#11734f;color:#fff;border-color:transparent}
+#after[data-level=danger]{--bg:#b0121d;--accent:#fff;--line:#ffffff66;background:#b0121d;color:#fff}
+#after[data-level=caution]{--bg:#e9a91c;--accent:#231803;--line:#00000055;background:#e9a91c;color:#231803}
+#after[data-level=calm]{--bg:#0d3b31;--accent:#bff0d4;--line:#ffffff55;background:#0d3b31;color:#eaf5ef}
+#after button{color:inherit}#after button.main{color:var(--bg)}
+#afterkind{font-size:17px;font-weight:600}#after h2{font-size:48px;line-height:1.04;letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}#after h2:lang(hi),#after h2:lang(kn){font-size:38px;line-height:1.2;letter-spacing:0}
+#afterbody{font-size:24px;font-weight:600;line-height:1.3}#after ul{margin:18px 0 28px;padding-left:22px;font-size:19px;display:grid;gap:6px}
+.field{display:block;font-weight:600}.field input{display:block;width:100%;margin-top:6px;min-height:54px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff14}
+.phone .actions.single{grid-template-columns:1fr}

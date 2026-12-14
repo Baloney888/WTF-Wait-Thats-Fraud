@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fonts/latin/index.css"><link rel="stylesheet" href="/fonts/devanagari/index.css"><link rel="stylesheet" href="/fonts/kannada/index.css"><link rel="stylesheet" href="/style.css"><title>ScamShield Live</title></head>
 <body data-level="calm"><div class="app">
 <header><span class="name">ScamShield Live</span><span class="live" id="live" role="status">Connecting</span>
-<div class="right"><button id="practice">Practice</button><button id="family">Add family phone</button><button id="report">Call report</button></div></header>
+<div class="right"><button id="practice">Practice</button><button id="getcall">Get a call</button><button id="family">Add family phone</button><button id="report">Call report</button></div></header>
 <main class="verdict"><h1 id="verdict" aria-live="assertive">Ready when you are</h1><p class="advice" id="advice">Put the call on speaker, then start listening.</p>
 <div class="back" id="back" hidden><b id="kind"></b><span id="backlabel"></span><q id="backline"></q></div>
 <div class="risk"><b id="risk">0</b><div class="track"><i id="bar"></i></div><span>risk out of 100</span></div>
@@ -10,11 +10,15 @@
 <div class="log" id="log"><p class="empty">Each sentence will appear here, with the words that raised concern highlighted.</p></div>
 <div class="interim" id="interim"></div>
 <form class="type" id="type"><input id="text" placeholder="Or type what the caller said" aria-label="Type what the caller said" autocomplete="off" maxlength="2000"><button>Check</button></form></section>
-<footer><button class="main" id="listen">Start listening</button>
+<footer id="foot"><div class="oncall" id="oncall" hidden><span>On a call with <b id="talkingto"></b></span><span id="calltime">00:00</span><button id="hangup">Hang up</button></div><button class="main" id="listen">Start listening</button>
 <select id="lang" aria-label="Language being spoken" title="Choose the language being spoken"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="kn-IN">ಕನ್ನಡ</option></select>
 <button data-sample="scam">Play sample scam call</button><button data-sample="genuine">Play sample bank call</button><button id="reset">New call</button>
 <label class="check"><input type="checkbox" id="speak" checked> Speak warnings</label><span class="meter" id="meter" hidden><i id="level"></i></span><span class="note" id="note"></span></footer></div>
 <div class="reply" id="reply" role="alert" hidden></div>
 <dialog id="pair"><h2>Add a family phone</h2><p>Scan this with a phone on the same Wi-Fi or hotspot. It will sound an alarm if this call turns dangerous.</p><img id="qr" alt="QR code for the family phone"><code id="url"></code><form method="dialog"><button class="main">Done</button></form></dialog>
+<dialog id="dialpad"><h2>Get a call from another phone</h2><p>Scan this with the caller's phone, on the same Wi-Fi or hotspot. The phone warns that the connection is not private, because this laptop made its own certificate. Choose Advanced, then continue.</p><img id="dialqr" alt="QR code for the caller's phone"><code id="dialurl"></code><form method="dialog"><button class="main">Done</button></form></dialog>
+<dialog id="incoming"><p>Incoming call</p><h2 id="who"></h2><div class="pick"><button id="decline">Decline</button><button id="answer">Answer</button></div></dialog>
+<dialog id="after"><p id="afterkind"></p><h2 id="aftertitle"></h2><p id="afterbody"></p><ul id="aftertodo"></ul><div class="pick"><button id="afterreport">See call report</button><button class="main" id="afterdone">I understand</button></div></dialog>
+<audio id="callsound"></audio>
 <dialog id="drill"><button id="drillclose" aria-label="Close practice">Close</button><h2 id="drilltitle"></h2><p id="drilltext" aria-live="polite"></p><div id="drilllog"></div><div id="drillbtns"></div></dialog>
 <script type="module" src="/host.js"></script></body></html>
