@@ -66,3 +66,6 @@ dialog code{word-break:break-all;display:block;margin-bottom:18px;font-size:15px
 @media(max-width:900px){.app{height:auto;grid-template-columns:1fr;gap:24px;padding:18px}.paper{min-height:60vh}.tactics{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}}
 @media(max-height:760px) and (min-width:901px){.verdict{gap:13px}.verdict h1{font-size:clamp(40px,4.8vw,72px)}.app{padding:14px 30px 16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.phone .actions{position:sticky;bottom:0;background:var(--bg);padding:12px 0 18px;transition:background .7s;grid-template-columns:1fr 1fr}
+.phone .actions button{font-size:16px;min-height:54px;padding:8px 10px}
+.phone .actions button:first-child{grid-column:1/-1;background:var(--accent);color:var(--bg);font-size:19px;font-weight:700}

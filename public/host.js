@@ -37,7 +37,7 @@ function paint() {
   document.body.dataset.level = state.level;
   const key = state.entries.length || listening ? state.level : 'ready';
   if ($('#verdict').textContent !== SAY[key][0]) $('#verdict').textContent = SAY[key][0];
-  $('#advice').textContent = SAY[key][1];
+  $('#advice').textContent = key === 'danger' && !state.evidence.authority ? 'Do not pay and do not share any code. Hang up and call 1930, the cybercrime helpline.' : SAY[key][1];
   $('#risk').textContent = state.risk;
   $('#bar').style.width = state.risk + '%';
   for (const d of $('#tactics').children) {
