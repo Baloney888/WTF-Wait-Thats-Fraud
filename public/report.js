@@ -36,14 +36,14 @@ function chart(entries, warned, asked) {
     s('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle', class: 's' }, 'Line of the call'));
   let d = `M${x(0)} ${y(0)}`;
   entries.forEach((e, i) => { d += `H${x(i + 0.5)}V${y(e.risk)}`; });
-  svg.append(s('path', { d: d + `H${x(n)}`, fill: 'none', stroke: '#b0121d', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  svg.append(s('path', { d: d + `H${x(n)}`, fill: 'none', stroke: '#c4002b', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   const every = Math.ceil(n / 14);
   entries.forEach((e, i) => {
     if (i % every === 0) svg.append(s('text', { x: x(i + 0.5), y: H - 24, 'text-anchor': 'middle', class: 's' }, i + 1));
     if (i === warned || i === asked || i === n - 1) {
       const text = [i === warned && 'first warning', i === asked && 'asked for money or codes'].filter(Boolean).join(', ');
       const end = i + 0.5 > n / 2;
-      svg.append(s('circle', { cx: x(i + 0.5), cy: y(e.risk), r: 5, fill: '#b0121d', stroke: '#fff', 'stroke-width': 2 }),
+      svg.append(s('circle', { cx: x(i + 0.5), cy: y(e.risk), r: 5, fill: '#c4002b', stroke: '#fff', 'stroke-width': 2 }),
         s('text', { x: x(i + 0.5) + (end ? -10 : 10), y: y(e.risk) + (end ? -8 : 18), 'text-anchor': end ? 'end' : 'start', 'font-weight': 650 }, `${e.risk}${text && ', ' + text}`));
     }
     const hit = s('rect', { x: x(i), y: T, width: x(1) - x(0), height: H - T - B, fill: 'transparent' });

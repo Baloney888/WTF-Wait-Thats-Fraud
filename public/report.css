@@ -4,10 +4,10 @@ h1{font-size:40px;line-height:1.05;margin:0 0 8px;letter-spacing:-.02em;text-wra
 .soft{color:#5a6d65}.key{font-size:21px;font-weight:600;max-width:46ch}
 svg{width:100%;height:auto;display:block;font:14px 'Anek Latin Variable',sans-serif}svg text{fill:#15231e}svg .s{fill:#5a6d65}
 #tip{min-height:3.1em}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid #15231e1f}td:nth-child(3),th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}td:first-child{white-space:nowrap}td small{display:block;color:#a3101a;font-weight:600;font-size:15px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid #15231e1f}td:nth-child(3),th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}td:first-child{white-space:nowrap}td small{display:block;color:#b80028;font-weight:600;font-size:15px}
 label{display:block;margin:10px 0;font-weight:600}input,textarea{font:inherit;width:100%;border:1.5px solid #15231e33;border-radius:10px;padding:10px 12px;margin-top:4px;font-weight:400}
 .two{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}textarea{min-height:430px;resize:vertical}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#0d3b31;color:#fff;padding:12px 20px;cursor:pointer;margin:8px 10px 0 0}:focus-visible{outline:3px solid #0d3b31;outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#065f46;color:#fff;padding:12px 20px;cursor:pointer;margin:8px 10px 0 0}:focus-visible{outline:3px solid #065f46;outline-offset:2px}
 code{word-break:break-all;font-size:14px}
 @media print{button,.noprint{display:none!important}main{padding:0}:root{background:#fff;font-size:12px}textarea{border:0;padding:0}tr,svg{break-inside:avoid}}
 @media(max-width:600px){.two{grid-template-columns:1fr}}
